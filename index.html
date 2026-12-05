@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GROUND STATION — Mission Control for Room Lighting</title>
+<link rel="icon" href="favicon.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="description" content="Orbital Station drives your room lights and Razer Chroma from your PC; Light Orbit is the phone remote for every station." />
+<meta name="theme-color" content="#EAE3D2" />
+  <meta name="description" content="Mission control for the light in your room. Orbital Station for Windows and Light Orbit for iPhone & Android." />
+
+  <!-- Google Fonts (with crisp system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. GROUND STATION DESIGN TOKENS (:root)
+       ========================================================================== */
+    :root {
+      /* Surfaces & Chassis */
+      --gs-cream: #EAE3D2;
+      --gs-cream-light: #F6F2E9;
+      --gs-cream-dark: #D5CCB8;
+
+      /* Brand & Accents (Green = Active, Orange = Live/Hot Only) */
+      --gs-bottle-green: #0B5D3B;
+      --gs-bottle-green-dark: #073D26;
+      --gs-signal-orange: #F24E1E;
+      --gs-signal-orange-bright: #FF6333;
+
+      /* High-Contrast Cartoon Outlines & Dark Mode Void */
+      --gs-ink-black: #121311;
+      --gs-void-dark: #181A17;
+      --gs-void-panel: #222521;
+      --gs-void-raised: #2B2F2A;
+
+      /* Glowing Segmented LCD Palette */
+      --gs-lcd-bg: #07261A;
+      --gs-lcd-glow: #38F29A;
+      --gs-lcd-dim: #124D35;
+
+      /* Typography */
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      --font-lcd: 'Silkscreen', 'Courier New', monospace;
+
+      /* Outlines & Strokes */
+      --stroke-hairline: 1.5px solid var(--gs-ink-black);
+      --stroke-standard: 2.5px solid var(--gs-ink-black);
+      --stroke-heavy: 3.5px solid var(--gs-ink-black);
+
+      /* Corner Radii */
+      --radius-key: 6px;
+      --radius-card: 12px;
+      --radius-pill: 9999px;
+
+      /* Hard Offset Cartoon Shadows */
+      --shadow-key: 3px 3px 0px var(--gs-ink-black);
+      --shadow-key-pressed: 1px 1px 0px var(--gs-ink-black);
+      --shadow-card: 6px 6px 0px var(--gs-ink-black);
+      --shadow-panel: 8px 8px 0px var(--gs-ink-black);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE CHASSIS
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--gs-cream);
+      background-image: radial-gradient(rgba(18, 19, 17, 0.14) 1px, transparent 0);
+      background-size: 16px 16px;
+      color: var(--gs-ink-black);
+      font-family: var(--font-mono);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       3. TACTILE KEYCAPS & BUTTONS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 0 22px;
+      background-color: var(--gs-cream-light);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-key);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background-color: #FFFFFF;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-key-pressed);
+    }
+
+    .btn-green {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+    }
+
+    .btn-green:hover {
+      background-color: var(--gs-bottle-green-dark);
+    }
+
+    .btn-orange {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+    }
+
+    .btn-orange:hover {
+      background-color: var(--gs-signal-orange-bright);
+    }
+
+    .btn-dark {
+      background-color: var(--gs-void-raised);
+      color: var(--gs-cream-light);
+    }
+
+    .btn-dark:hover {
+      background-color: #353A34;
+    }
+
+    .btn[disabled],
+    .btn.is-disabled {
+      background-color: var(--gs-cream-dark);
+      color: rgba(18, 19, 17, 0.55);
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0px rgba(18, 19, 17, 0.45);
+      transform: none;
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 28px;
+      border-bottom: var(--stroke-heavy);
+    }
+
+    .sec-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background-color: var(--gs-ink-black);
+      color: var(--gs-cream-light);
+      border-radius: var(--radius-key);
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
+
+    .sec-badge {
+      padding: 4px 10px;
+      background-color: var(--gs-cream-light);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       4. HEADER & NAVIGATION
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--gs-cream-light);
+      border-bottom: var(--stroke-heavy);
+      padding: 12px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand-logo-svg {
+      height: 46px;
+      width: auto;
+      display: block;
+    }
+
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-key {
+      padding: 7px 12px;
+      background-color: var(--gs-cream);
+      color: var(--gs-ink-black);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.1s ease;
+    }
+
+    .nav-key:hover {
+      background-color: #FFFFFF;
+    }
+
+    .nav-key:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--gs-ink-black);
+    }
+
+    .nav-key.nav-hot {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+    }
+
+    /* ==========================================================================
+       5. HERO SECTION
+       ========================================================================== */
+    .hero-section {
+      padding: 44px 0 56px;
+    }
+
+    .hero-chassis {
+      background-color: var(--gs-cream-light);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-panel);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background-color: var(--gs-lcd-bg);
+      color: var(--gs-lcd-glow);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 3px 3px 0px var(--gs-ink-black);
+      font-family: var(--font-lcd);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      margin-bottom: 18px;
+    }
+
+    .hero-tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--gs-lcd-glow);
+      box-shadow: 0 0 8px var(--gs-lcd-glow);
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 5vw, 54px);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--gs-ink-black);
+      margin-bottom: 16px;
+    }
+
+    .hero-headline span {
+      color: var(--gs-bottle-green);
+    }
+
+    .hero-subline {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: rgba(18, 19, 17, 0.88);
+      max-width: 50ch;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .hero-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 2px solid var(--gs-ink-black);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .tele-chip {
+      padding: 4px 9px;
+      background-color: var(--gs-cream);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 5px;
+    }
+
+    /* Hero Illustration Frame */
+    .hero-art-box {
+      background-color: var(--gs-cream);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      position: relative;
+    }
+
+    .hero-illustration {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: var(--stroke-standard);
+    }
+
+    /* Subtle Orbit Satellite Animation */
+    @keyframes orbitPulse {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(8px, -5px); }
+    }
+
+    @keyframes dishWave {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    .anim-satellite {
+      animation: orbitPulse 4.2s ease-in-out infinite;
+    }
+
+    .anim-wave-1 {
+      animation: dishWave 2.4s ease-in-out infinite;
+    }
+
+    .anim-wave-2 {
+      animation: dishWave 2.4s ease-in-out 0.6s infinite;
+    }
+
+    /* ==========================================================================
+       6. PRODUCTS SECTION (CREAM CARD + ORBIT VOID CARD)
+       ========================================================================== */
+    .products-section {
+      padding: 36px 0 64px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .product-card {
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-panel);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Card 1: ORBITAL STATION (Cream Chassis Theme) */
+    .card-orbital {
+      background-color: var(--gs-cream-light);
+      color: var(--gs-ink-black);
+    }
+
+    /* Card 2: LIGHT ORBIT (Orbit Void Dark Theme) */
+    .card-light-orbit {
+      background-color: var(--gs-void-dark);
+      background-image: radial-gradient(rgba(56, 242, 154, 0.08) 1px, transparent 0);
+      background-size: 14px 14px;
+      color: var(--gs-cream-light);
+      box-shadow: 8px 8px 0px #000000;
+    }
+
+    .prod-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .prod-icon {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      filter: drop-shadow(3px 3px 0px var(--gs-ink-black));
+    }
+
+    .card-light-orbit .prod-icon {
+      filter: drop-shadow(3px 3px 0px #000000);
+    }
+
+    .prod-kicker {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 4px;
+      margin-bottom: 5px;
+    }
+
+    .card-orbital .prod-kicker {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+    }
+
+    .card-light-orbit .prod-kicker {
+      background-color: var(--gs-lcd-bg);
+      color: var(--gs-lcd-glow);
+      border-color: var(--gs-lcd-glow);
+    }
+
+    .prod-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .prod-desc {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .card-orbital .prod-desc {
+      color: rgba(18, 19, 17, 0.88);
+    }
+
+    .card-light-orbit .prod-desc {
+      color: var(--gs-cream);
+    }
+
+    /* 6 Modes Chip Strip inside Orbital Station Card */
+    .modes-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .mode-chip {
+      background-color: var(--gs-cream);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 6px;
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      padding: 6px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-chip span {
+      color: var(--gs-bottle-green);
+    }
+
+    /* LCD Pairing Preview Strip inside Light Orbit Card */
+    .orbit-preview-strip {
+      background-color: var(--gs-lcd-bg);
+      border: var(--stroke-standard);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--gs-lcd-glow);
+    }
+
+    .orbit-preview-code {
+      font-family: var(--font-lcd);
+      font-size: 22px;
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 8px rgba(56, 242, 154, 0.7);
+    }
+
+    .orbit-preview-badge {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    /* Feature Lists */
+    .feat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 14px;
+      border-top: 2px solid currentColor;
+    }
+
+    .card-orbital .feat-list {
+      border-top-color: var(--gs-ink-black);
+    }
+
+    .card-light-orbit .feat-list {
+      border-top-color: rgba(234, 227, 210, 0.25);
+    }
+
+    .feat-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .feat-bullet {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+      border: 2px solid var(--gs-ink-black);
+    }
+
+    .card-orbital .feat-bullet {
+      background-color: var(--gs-bottle-green);
+    }
+
+    .card-light-orbit .feat-bullet {
+      background-color: var(--gs-lcd-glow);
+    }
+
+    /* ==========================================================================
+       7. HOW IT WORKS (3 NUMBERED STEPS)
+       ========================================================================== */
+    .how-section {
+      padding: 28px 0 64px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .step-card {
+      background-color: var(--gs-cream-light);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .step-num-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 3px 3px 0px var(--gs-ink-black);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .step-card:nth-child(2) .step-num-key {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+    }
+
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+
+    .step-body {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: rgba(18, 19, 17, 0.88);
+    }
+
+    /* ==========================================================================
+       8. DOWNLOAD SECTION (4 PLATFORM TILES + SMARTSCREEN NOTE)
+       ========================================================================== */
+    .download-section {
+      padding: 28px 0 64px;
+    }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .dl-tile {
+      background-color: var(--gs-cream-light);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dl-os {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dl-os-name {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .dl-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 4px;
+      background-color: var(--gs-cream);
+      text-transform: uppercase;
+    }
+
+    .dl-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(18, 19, 17, 0.85);
+      line-height: 1.45;
+    }
+
+    .dl-tile .btn {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .smartscreen-note {
+      margin-top: 20px;
+      background-color: var(--gs-cream-light);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-key);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .note-badge {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       9. FAQ SECTION (COLLAPSIBLE ACCORDION)
+       ========================================================================== */
+    .faq-section {
+      padding: 28px 0 72px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background-color: var(--gs-cream-light);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-key);
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 18px;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gs-ink-black);
+      cursor: pointer;
+    }
+
+    .faq-q:hover {
+      background-color: #FFFFFF;
+    }
+
+    .faq-toggle-icon {
+      width: 30px;
+      height: 30px;
+      background-color: var(--gs-cream);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .faq-item.open .faq-toggle-icon {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-lcd-glow);
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 18px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(18, 19, 17, 0.88);
+      border-top: 2px dashed rgba(18, 19, 17, 0.25);
+      padding-top: 12px;
+    }
+
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    /* ==========================================================================
+       10. FOOTER
+       ========================================================================== */
+    .site-footer {
+      background-color: var(--gs-void-dark);
+      color: var(--gs-cream-light);
+      border-top: var(--stroke-heavy);
+      padding: 32px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-credit {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gs-cream);
+    }
+
+    .footer-credit span {
+      color: var(--gs-lcd-glow);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVE BREAKPOINTS (TABLET & PHONE)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .hero-chassis {
+        grid-template-columns: 1fr;
+      }
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+      .dl-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .dl-grid {
+        grid-template-columns: 1fr;
+      }
+      .modes-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero-chassis {
+        padding: 20px;
+      }
+      .smartscreen-note {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1) HEADER & NAVIGATION
+       ========================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="Ground Station Home">
+        <!-- GROUND STATION INLINE SVG LOGO (MARK + WORDMARK) -->
+        <svg id="logo-ground-station" class="brand-logo-svg" viewBox="0 0 540 120" role="img" aria-label="Ground Station Logo">
+          <rect x="14" y="16" width="92" height="92" rx="16" fill="#121311" />
+          <rect x="8" y="10" width="92" height="92" rx="16" fill="#0B5D3B" stroke="#121311" stroke-width="5" />
+          <path d="M 22 17 H 86" stroke="#38F29A" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+          <path d="M 38 84 L 54 64 L 70 84 Z" fill="#EAE3D2" stroke="#121311" stroke-width="4.5" stroke-linejoin="round" />
+          <line x1="30" y1="84" x2="78" y2="84" stroke="#121311" stroke-width="5" stroke-linecap="round" />
+          <path d="M 28 36 C 24 62, 54 76, 76 62 Z" fill="#F6F2E9" stroke="#121311" stroke-width="5" stroke-linejoin="round" />
+          <line x1="50" y1="50" x2="68" y2="32" stroke="#121311" stroke-width="4.5" stroke-linecap="round" />
+          <circle cx="71" cy="29" r="7.5" fill="#F24E1E" stroke="#121311" stroke-width="4" />
+          <path d="M 81 21 A 14 14 0 0 1 85 37" fill="none" stroke="#38F29A" stroke-width="4" stroke-linecap="round" />
+
+          <text x="122" y="58" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="44" letter-spacing="1.5" fill="#121311">GROUND</text>
+          <text x="122" y="96" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="44" letter-spacing="1.5" fill="#0B5D3B">STATION</text>
+          <rect x="348" y="68" width="176" height="28" rx="6" fill="#F24E1E" stroke="#121311" stroke-width="3.5" />
+          <text x="436" y="87" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="14" letter-spacing="1.5" fill="#121311">CONTROL // SYS</text>
+        </svg>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#products" class="nav-key">Products</a>
+        <a href="#how-it-works" class="nav-key">How it works</a>
+        <a href="#download" class="nav-key nav-hot">Download</a>
+        <a href="#faq" class="nav-key">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ========================================================================
+         2) HERO SECTION
+         ======================================================================== -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-chassis">
+          <div>
+            <div class="hero-tag">TELEMETRY // ROOM LIGHTING SUITE</div>
+            <h1 class="hero-headline">
+              Mission control for the <span>light in your room.</span>
+            </h1>
+            <p class="hero-subline">
+              Turn every room PC into a tactile lighting synthesizer and command your entire home from your pocket—with zero cloud subscriptions.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#download" class="btn btn-green">Download</a>
+              <a id="openOrbit" href="orbit/" class="btn btn-orange">Open Light Orbit</a>
+            </div>
+
+            <div class="hero-telemetry">
+              <span class="tele-chip">WI-FI LED + CHROMA RGB</span>
+              <span class="tele-chip">6 LIVE MODES</span>
+              <span class="tele-chip">PRIVATE TAILSCALE LINK</span>
+            </div>
+          </div>
+
+          <!-- ORIGINAL INLINE-SVG HERO ILLUSTRATION -->
+          <div class="hero-art-box">
+            <svg class="hero-illustration" viewBox="0 0 520 420" role="img" aria-label="Cartoon illustration of a ground station radar dish beaming light telemetry to a glowing room under an orbital ring">
+              <!-- Deep Space Sky Backdrop -->
+              <rect x="0" y="0" width="520" height="420" fill="#07261A" />
+
+              <!-- Subtle Phosphor Coordinate Grid -->
+              <g stroke="#124D35" stroke-width="1.5">
+                <line x1="0" y1="70" x2="520" y2="70" />
+                <line x1="0" y1="140" x2="520" y2="140" />
+                <line x1="0" y1="210" x2="520" y2="210" />
+                <line x1="0" y1="280" x2="520" y2="280" />
+                <line x1="104" y1="0" x2="104" y2="420" />
+                <line x1="208" y1="0" x2="208" y2="420" />
+                <line x1="312" y1="0" x2="312" y2="420" />
+                <line x1="416" y1="0" x2="416" y2="420" />
+              </g>
+
+              <!-- Stars & Crosshairs -->
+              <circle cx="64" cy="54" r="3.5" fill="#F6F2E9" />
+              <circle cx="458" cy="48" r="4" fill="#38F29A" />
+              <circle cx="395" cy="96" r="3" fill="#F6F2E9" />
+              <path d="M 156 44 V 56 M 150 50 H 162" stroke="#38F29A" stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- Orbital Arc Across Sky -->
+              <path d="M -20 185 C 120 45, 380 45, 540 165" fill="none" stroke="#0B5D3B" stroke-width="18" />
+              <path d="M -20 185 C 120 45, 380 45, 540 165" fill="none" stroke="#38F29A" stroke-width="4" stroke-dasharray="14 10" stroke-linecap="round" />
+
+              <!-- Orbiting Light Satellite Node (Animated) -->
+              <g class="anim-satellite">
+                <circle cx="326" cy="76" r="24" fill="#F24E1E" stroke="#121311" stroke-width="5" />
+                <circle cx="326" cy="76" r="10" fill="#F6F2E9" stroke="#121311" stroke-width="3.5" />
+                <!-- Solar Wings -->
+                <rect x="278" y="69" width="22" height="14" rx="3" fill="#38F29A" stroke="#121311" stroke-width="4" />
+                <rect x="352" y="69" width="22" height="14" rx="3" fill="#38F29A" stroke="#121311" stroke-width="4" />
+              </g>
+
+              <!-- Glowing Ambient Light Cone Over Room -->
+              <polygon points="326,104 235,235 475,235" fill="#38F29A" opacity="0.16" />
+
+              <!-- Planetoid Horizon Ground -->
+              <path d="M -10 335 Q 260 295 530 335 L 530 430 L -10 430 Z" fill="#EAE3D2" stroke="#121311" stroke-width="6" />
+              <path d="M 35 362 Q 140 348 220 364" fill="none" stroke="#D5CCB8" stroke-width="6" stroke-linecap="round" />
+
+              <!-- LEFT: LITTLE GROUND STATION BUNKER & RADAR DISH -->
+              <g>
+                <!-- Bunker Shadow -->
+                <rect x="52" y="274" width="110" height="68" rx="10" fill="#121311" />
+                <!-- Bunker Chassis -->
+                <rect x="44" y="266" width="110" height="68" rx="10" fill="#F6F2E9" stroke="#121311" stroke-width="5" />
+                <!-- Green Control Strip -->
+                <rect x="56" y="280" width="86" height="20" rx="4" fill="#0B5D3B" stroke="#121311" stroke-width="3.5" />
+                <circle cx="68" cy="290" r="4" fill="#38F29A" />
+                <circle cx="82" cy="290" r="4" fill="#F24E1E" />
+                <!-- Door -->
+                <rect x="84" y="308" width="30" height="26" rx="4" fill="#D5CCB8" stroke="#121311" stroke-width="3.5" />
+
+                <!-- Dish Pedestal -->
+                <path d="M 84 266 L 99 240 L 114 266 Z" fill="#D5CCB8" stroke="#121311" stroke-width="4.5" stroke-linejoin="round" />
+                <!-- Tilted Parabolic Dish -->
+                <path d="M 70 198 C 64 232, 102 252, 130 232 Z" fill="#F6F2E9" stroke="#121311" stroke-width="5" stroke-linejoin="round" />
+                <line x1="98" y1="216" x2="122" y2="192" stroke="#121311" stroke-width="4.5" stroke-linecap="round" />
+                <circle cx="125" cy="189" r="8" fill="#F24E1E" stroke="#121311" stroke-width="4" />
+
+                <!-- Signal Waves Toward Satellite -->
+                <path class="anim-wave-1" d="M 138 175 A 18 18 0 0 1 152 194" fill="none" stroke="#38F29A" stroke-width="4" stroke-linecap="round" />
+                <path class="anim-wave-2" d="M 149 162 A 32 32 0 0 1 171 192" fill="none" stroke="#38F29A" stroke-width="4" stroke-linecap="round" />
+              </g>
+
+              <!-- RIGHT: GLOWING STUDIO ROOM CUTAWAY -->
+              <g>
+                <!-- Room Outer Shell Shadow -->
+                <rect x="242" y="208" width="234" height="134" rx="12" fill="#121311" />
+                <!-- Room Outer Cream Shell -->
+                <rect x="234" y="200" width="234" height="134" rx="12" fill="#EAE3D2" stroke="#121311" stroke-width="5" />
+                <!-- Glowing Room Interior -->
+                <rect x="248" y="214" width="206" height="106" rx="6" fill="#0B5D3B" stroke="#121311" stroke-width="4" />
+
+                <!-- Ceiling LED Light Strip -->
+                <rect x="272" y="222" width="158" height="10" rx="5" fill="#38F29A" stroke="#121311" stroke-width="3" />
+
+                <!-- Desk + Glowing Monitor + RGB Keyboard -->
+                <rect x="276" y="294" width="150" height="12" rx="3" fill="#F6F2E9" stroke="#121311" stroke-width="3.5" />
+                <rect x="292" y="306" width="10" height="14" fill="#121311" />
+                <rect x="400" y="306" width="10" height="14" fill="#121311" />
+
+                <!-- PC Monitor -->
+                <rect x="316" y="248" width="70" height="40" rx="5" fill="#181A17" stroke="#121311" stroke-width="4" />
+                <rect x="323" y="254" width="56" height="26" rx="2" fill="#38F29A" />
+                <!-- Monitor Stand -->
+                <rect x="345" y="288" width="12" height="6" fill="#121311" />
+
+                <!-- Chroma Keyboard Glow -->
+                <rect x="314" y="290" width="54" height="5" rx="2" fill="#F24E1E" />
+                <!-- Chroma Mouse Glow -->
+                <rect x="378" y="289" width="14" height="6" rx="3" fill="#38F29A" stroke="#121311" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3) PRODUCTS SECTION (ORBITAL STATION + LIGHT ORBIT)
+         ======================================================================== -->
+    <section id="products" class="products-section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-title-group">
+            <span class="sec-num">01</span>
+            <h2 class="sec-title">The Product Family</h2>
+          </div>
+          <span class="sec-badge">DESKTOP HOST + POCKET REMOTE</span>
+        </div>
+
+        <div class="products-grid">
+
+          <!-- CARD A: ORBITAL STATION (WINDOWS DESKTOP APP) -->
+          <article class="product-card card-orbital">
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="prod-top">
+                <!-- ORBITAL STATION INLINE SVG ICON -->
+                <svg class="prod-icon" viewBox="0 0 512 512" role="img" aria-label="Orbital Station App Icon">
+                  <rect x="16" y="16" width="480" height="480" rx="108" fill="#EAE3D2" stroke="#121311" stroke-width="22" />
+                  <rect x="54" y="54" width="404" height="404" rx="76" fill="#0B5D3B" stroke="#121311" stroke-width="16" />
+                  <circle cx="114" cy="114" r="14" fill="#38F29A" stroke="#121311" stroke-width="8" />
+                  <path d="M 104 316 C 72 264, 152 178, 256 142 C 360 106, 434 134, 408 196" fill="none" stroke="#121311" stroke-width="34" stroke-linecap="round" />
+                  <path d="M 104 316 C 72 264, 152 178, 256 142 C 360 106, 434 134, 408 196" fill="none" stroke="#EAE3D2" stroke-width="14" stroke-linecap="round" />
+                  <circle cx="256" cy="256" r="108" fill="#F6F2E9" stroke="#121311" stroke-width="22" />
+                  <circle cx="256" cy="256" r="66" fill="#38F29A" stroke="#121311" stroke-width="14" />
+                  <path d="M 222 222 A 46 46 0 0 1 278 214" fill="none" stroke="#F6F2E9" stroke-width="12" stroke-linecap="round" />
+                  <path d="M 408 196 C 440 248, 360 334, 256 370 C 152 406, 78 378, 104 316" fill="none" stroke="#121311" stroke-width="36" stroke-linecap="round" />
+                  <path d="M 408 196 C 440 248, 360 334, 256 370 C 152 406, 78 378, 104 316" fill="none" stroke="#EAE3D2" stroke-width="16" stroke-linecap="round" />
+                  <circle cx="384" cy="274" r="34" fill="#F24E1E" stroke="#121311" stroke-width="16" />
+                </svg>
+
+                <div>
+                  <span class="prod-kicker">WINDOWS DESKTOP APP</span>
+                  <h3 class="prod-name">ORBITAL STATION</h3>
+                </div>
+              </div>
+
+              <p class="prod-desc">
+                Runs on the computer in each room or home. Drives your room Wi-Fi LED strips and syncs every Razer Chroma RGB peripheral in real time.
+              </p>
+
+              <!-- 6 Modes Grid -->
+              <div class="modes-strip" aria-label="6 Lighting Modes">
+                <div class="mode-chip"><span>01</span> COLOR</div>
+                <div class="mode-chip"><span>02</span> WHITE</div>
+                <div class="mode-chip"><span>03</span> PLAYLIST</div>
+                <div class="mode-chip"><span>04</span> SCREEN</div>
+                <div class="mode-chip"><span>05</span> SOUND</div>
+                <div class="mode-chip"><span>06</span> STUDIO</div>
+              </div>
+
+              <ul class="feat-list">
+                <li><span class="feat-bullet"></span><span><strong>6 Live Engines:</strong> solid color, pure white, playlist, screen sync, sound reactive, and studio production.</span></li>
+                <li><span class="feat-bullet"></span><span><strong>Named Color Playlists:</strong> build custom multi-step transitions with per-step hold, fade, and brightness.</span></li>
+                <li><span class="feat-bullet"></span><span><strong>Repeating Weekly Schedule:</strong> automate room scenes or shutoffs across all 7 days of the week.</span></li>
+                <li><span class="feat-bullet"></span><span><strong>Razer Chroma Sync:</strong> unified lighting across keyboard, mouse, mousepad, headset, and ChromaLink.</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <a href="#download" class="btn btn-green" style="width: 100%;">Get Orbital Station</a>
+            </div>
+          </article>
+
+          <!-- CARD B: LIGHT ORBIT (DARK ORBIT VOID THEME) -->
+          <article class="product-card card-light-orbit">
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="prod-top">
+                <!-- LIGHT ORBIT INLINE SVG ICON -->
+                <svg class="prod-icon" viewBox="0 0 512 512" role="img" aria-label="Light Orbit App Icon">
+                  <rect x="16" y="16" width="480" height="480" rx="108" fill="#07261A" stroke="#121311" stroke-width="22" />
+                  <rect x="46" y="46" width="420" height="420" rx="84" fill="none" stroke="#EAE3D2" stroke-width="14" />
+                  <circle cx="256" cy="256" r="144" fill="none" stroke="#0B5D3B" stroke-width="22" />
+                  <circle cx="256" cy="256" r="144" fill="none" stroke="#38F29A" stroke-width="10" stroke-dasharray="36 28" stroke-linecap="round" />
+                  <circle cx="256" cy="256" r="78" fill="#F24E1E" stroke="#121311" stroke-width="20" />
+                  <circle cx="256" cy="256" r="36" fill="#F6F2E9" stroke="#121311" stroke-width="14" />
+                  <path d="M 340 120 A 64 64 0 0 1 392 172" fill="none" stroke="#38F29A" stroke-width="16" stroke-linecap="round" />
+                  <path d="M 358 88 A 96 96 0 0 1 424 154" fill="none" stroke="#EAE3D2" stroke-width="14" stroke-linecap="round" />
+                  <circle cx="154" cy="358" r="36" fill="#38F29A" stroke="#121311" stroke-width="16" />
+                </svg>
+
+                <div>
+                  <span class="prod-kicker">iPHONE &amp; ANDROID WEB APP</span>
+                  <h3 class="prod-name">LIGHT ORBIT</h3>
+                </div>
+              </div>
+
+              <p class="prod-desc">
+                Pocket remote designed for your phone’s home screen. Control and manage multiple Orbital Stations across every room or home from anywhere.
+              </p>
+
+              <!-- LCD Pairing Code Preview Strip -->
+              <div class="orbit-preview-strip">
+                <div>
+                  <div style="font-size: 9.5px; font-weight: 800; opacity: 0.85;">INSTANT NODE LINK</div>
+                  <div class="orbit-preview-code">482-910</div>
+                </div>
+                <span class="orbit-preview-badge">6-DIGIT PAIR</span>
+              </div>
+
+              <ul class="feat-list">
+                <li><span class="feat-bullet"></span><span><strong>Multi-Station Fleet:</strong> switch between Studio, Living Room, or Bedroom nodes with one thumb tap.</span></li>
+                <li><span class="feat-bullet"></span><span><strong>6-Digit Code Pairing:</strong> open Remote on your PC, type the 6-digit LCD code on your phone, and you’re linked.</span></li>
+                <li><span class="feat-bullet"></span><span><strong>Full Remote Telemetry:</strong> toggle power, switch modes 01–06, pick colors, trigger playlists, and check schedules.</span></li>
+                <li><span class="feat-bullet"></span><span><strong>Home Screen App:</strong> installs directly from Safari or Chrome—no App Store account or bloat required.</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <a href="orbit/" class="btn btn-orange" style="width: 100%;">Open Light Orbit</a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4) HOW IT WORKS (3 NUMBERED STEPS)
+         ======================================================================== -->
+    <section id="how-it-works" class="how-section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-title-group">
+            <span class="sec-num">02</span>
+            <h2 class="sec-title">How It Works</h2>
+          </div>
+          <span class="sec-badge">3-STEP DEPLOYMENT</span>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num-key">01</span>
+            <h3 class="step-title">Install Orbital Station on the room's PC</h3>
+            <p class="step-body">
+              Download and run <strong>Orbital Station</strong> on the Windows computer in your room. Auto-scan for your Wi-Fi LED controller and enable Razer Chroma sync in one click.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num-key">02</span>
+            <h3 class="step-title">Connect privately with Tailscale (free)</h3>
+            <p class="step-body">
+              Install free <strong>Tailscale</strong> on your PC and phone to create an encrypted peer-to-peer mesh—so your remote reaches every room from anywhere without opening router ports.
+            </p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num-key">03</span>
+            <h3 class="step-title">Add Light Orbit &amp; pair with the code</h3>
+            <p class="step-body">
+              Open <strong>Light Orbit</strong> on your phone, tap <strong>Add to Home Screen</strong>, and enter your PC’s station address plus the 6-digit pairing code shown on screen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5) DOWNLOAD SECTION (4 PLATFORM TILES + SMARTSCREEN NOTE)
+         ======================================================================== -->
+    <section id="download" class="download-section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-title-group">
+            <span class="sec-num">03</span>
+            <h2 class="sec-title">Download &amp; Launch</h2>
+          </div>
+          <span class="sec-badge">DIRECT INSTALLERS</span>
+        </div>
+
+        <div class="dl-grid">
+          <!-- Tile 1: Windows -->
+          <div class="dl-tile">
+            <div>
+              <div class="dl-os">
+                <h3 class="dl-os-name">Windows</h3>
+                <span class="dl-tag">WIN 10/11</span>
+              </div>
+              <p class="dl-desc" style="margin-top: 10px;">
+                Standalone desktop console for each room computer. Drives Wi-Fi LEDs and Razer Chroma RGB.
+              </p>
+            </div>
+            <a id="dlWindows" href="downloads/OrbitalStation.exe" class="btn btn-green">Download for Windows</a>
+          </div>
+
+          <!-- Tile 2: Mac -->
+          <div class="dl-tile">
+            <div>
+              <div class="dl-os">
+                <h3 class="dl-os-name">Mac</h3>
+                <span class="dl-tag">MACOS</span>
+              </div>
+              <p class="dl-desc" style="margin-top: 10px;">
+                Native macOS desktop host with Wi-Fi LED control and screen sampling is currently in flight.
+              </p>
+            </div>
+            <button id="dlMac" type="button" class="btn is-disabled" disabled>Coming soon</button>
+          </div>
+
+          <!-- Tile 3: iPhone -->
+          <div class="dl-tile">
+            <div>
+              <div class="dl-os">
+                <h3 class="dl-os-name">iPhone</h3>
+                <span class="dl-tag">iOS PWA</span>
+              </div>
+              <p class="dl-desc" style="margin-top: 10px;">
+                Pocket remote web app. Launch in mobile Safari and pin straight to your iPhone home screen.
+              </p>
+            </div>
+            <a id="dlIOS" href="orbit/" class="btn btn-orange">Open in Safari, then Share &gt; Add to Home Screen</a>
+          </div>
+
+          <!-- Tile 4: Android -->
+          <div class="dl-tile">
+            <div>
+              <div class="dl-os">
+                <h3 class="dl-os-name">Android</h3>
+                <span class="dl-tag">ANDROID PWA</span>
+              </div>
+              <p class="dl-desc" style="margin-top: 10px;">
+                Full-screen pocket remote for Android phones and tablets. Installs directly from Chrome.
+              </p>
+            </div>
+            <a id="dlAndroid" href="orbit/" class="btn btn-dark">Open in Chrome, then Install app</a>
+          </div>
+        </div>
+
+        <!-- Windows SmartScreen Note -->
+        <div class="smartscreen-note">
+          <span class="note-badge">WINDOWS NOTE</span>
+          <span>Windows may show a SmartScreen warning for new apps: click <strong>More info &gt; Run anyway</strong> to launch Orbital Station.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6) FAQ SECTION (5 COLLAPSIBLE ITEMS)
+         ======================================================================== -->
+    <section id="faq" class="faq-section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-title-group">
+            <span class="sec-num">04</span>
+            <h2 class="sec-title">Frequently Asked Questions</h2>
+          </div>
+          <span class="sec-badge">SYSTEM SPECS &amp; PRIVACY</span>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-q" type="button" aria-expanded="true">
+              <span>Is it free?</span>
+              <span class="faq-toggle-icon" aria-hidden="true">-</span>
+            </button>
+            <div class="faq-a">
+              Yes. Ground Station, Orbital Station, and Light Orbit are completely free to download and use—with no subscriptions, accounts, or paywalled modes. Tailscale’s personal plan for remote access is also free.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Does my PC need to stay on?</span>
+              <span class="faq-toggle-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              Yes, for live modes (Screen Sync, Sound Reactive, Playlists, Weekly Schedule) and remote control via Light Orbit, the room’s PC running Orbital Station needs to be awake. If you set a static color or white and turn the PC off, your Wi-Fi LED controller will hold its last color.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Which lights work?</span>
+              <span class="faq-toggle-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              Any Wi-Fi LED strip or bulb controller using the <strong>Magic Home protocol</strong> (including most <strong>SurpLife</strong>, Flux WiFi, and Zengge-based controllers) on your local network. Orbital Station includes a built-in IP scanner to find them automatically.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Which Razer devices work?</span>
+              <span class="faq-toggle-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              Any <strong>Razer Chroma RGB</strong> peripheral supported by Razer Synapse (keyboards, mice, mousepads, headsets, speakers, and ChromaLink ARGB controllers). You can toggle each device category individually inside Orbital Station’s Advanced settings.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              <span>Is it private?</span>
+              <span class="faq-toggle-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              Yes—100%. Everything stays locally on your own devices and travels strictly over your encrypted, private <strong>Tailscale</strong> network. There are no Ground Station cloud servers, telemetry trackers, or external logins.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       7) FOOTER
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-mark">
+        <svg width="42" height="42" viewBox="0 0 108 108" role="img" aria-label="Ground Station Mark">
+          <rect x="12" y="14" width="88" height="88" rx="16" fill="#000000" />
+          <rect x="6" y="8" width="88" height="88" rx="16" fill="#0B5D3B" stroke="#F6F2E9" stroke-width="4.5" />
+          <path d="M 35 80 L 50 61 L 65 80 Z" fill="#EAE3D2" stroke="#121311" stroke-width="4.5" stroke-linejoin="round" />
+          <line x1="27" y1="80" x2="73" y2="80" stroke="#121311" stroke-width="5" stroke-linecap="round" />
+          <path d="M 25 33 C 21 58, 50 72, 71 58 Z" fill="#F6F2E9" stroke="#121311" stroke-width="5" stroke-linejoin="round" />
+          <line x1="46" y1="47" x2="63" y2="30" stroke="#121311" stroke-width="4.5" stroke-linecap="round" />
+          <circle cx="66" cy="27" r="7" fill="#F24E1E" stroke="#121311" stroke-width="4" />
+        </svg>
+        <div>
+          <div style="font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: 0.03em;">GROUND STATION</div>
+          <div style="font-size: 10.5px; color: var(--gs-lcd-glow); font-weight: 700;">ORBITAL STATION • LIGHT ORBIT</div>
+        </div>
+      </div>
+
+      <div class="footer-credit">
+        Made by <span>Nadav</span> • 2026
+      </div>
+    </div>
+  </footer>
+
+  <!-- Minimal UI Script: FAQ Accordion Toggles -->
+  <script>
+    (function () {
+      const items = document.querySelectorAll('.faq-item');
+      items.forEach(function (item) {
+        const btn = item.querySelector('.faq-q');
+        const icon = item.querySelector('.faq-toggle-icon');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          const isOpen = item.classList.toggle('open');
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (icon) icon.textContent = isOpen ? '-' : '+';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
