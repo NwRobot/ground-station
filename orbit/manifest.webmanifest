@@ -1,0 +1,16 @@
+{
+  "name": "Light Orbit",
+  "short_name": "Light Orbit",
+  "description": "Remote control for your Orbital Stations — by Ground Station",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#181A17",
+  "theme_color": "#07261A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

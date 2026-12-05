@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Light Orbit</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" href="icon-192.png" />
+<meta name="theme-color" content="#07261A" />
+<meta name="apple-mobile-web-app-title" content="Light Orbit" />
+
+  <!-- Google Fonts (with crisp offline system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. GROUND STATION DESIGN TOKENS (:root — ORBIT VOID DARK EDITION)
+       ========================================================================== */
+    :root {
+      /* Surfaces & Chassis */
+      --gs-cream: #EAE3D2;
+      --gs-cream-light: #F6F2E9;
+      --gs-cream-dark: #D5CCB8;
+
+      /* Brand & Accents (Green = Active, Orange = Live/Hot Only) */
+      --gs-bottle-green: #0B5D3B;
+      --gs-bottle-green-dark: #073D26;
+      --gs-signal-orange: #F24E1E;
+      --gs-signal-orange-bright: #FF6333;
+
+      /* High-Contrast Cartoon Outlines & Dark Mode Void */
+      --gs-ink-black: #121311;
+      --gs-void-dark: #181A17;
+      --gs-void-panel: #222521;
+      --gs-void-raised: #2B2F2A;
+
+      /* Glowing Segmented LCD Palette */
+      --gs-lcd-bg: #07261A;
+      --gs-lcd-glow: #38F29A;
+      --gs-lcd-dim: #124D35;
+
+      /* Typography */
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      --font-lcd: 'Silkscreen', 'Courier New', monospace;
+
+      /* Outlines & Strokes */
+      --stroke-hairline: 1.5px solid var(--gs-ink-black);
+      --stroke-standard: 2.5px solid var(--gs-ink-black);
+      --stroke-heavy: 3.5px solid var(--gs-ink-black);
+
+      /* Corner Radii */
+      --radius-key: 8px;
+      --radius-card: 12px;
+      --radius-pill: 9999px;
+
+      /* Hard Offset Cartoon Shadows */
+      --shadow-key: 3px 3px 0px #000000;
+      --shadow-key-pressed: 1px 1px 0px #000000;
+      --shadow-card: 5px 5px 0px #000000;
+      --shadow-ink: 3px 3px 0px var(--gs-ink-black);
+    }
+
+    /* ==========================================================================
+       2. RESET & MOBILE CHASSIS (iPHONE 390 x 844 + SAFE AREAS)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: #0E100E;
+      background-image: radial-gradient(rgba(56, 242, 154, 0.08) 1px, transparent 0);
+      background-size: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      color: var(--gs-cream-light);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mobile App Frame (390x844 on desktop preview, full viewport on mobile devices) */
+    .phone-chassis {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      max-width: 100vw;
+      background-color: var(--gs-void-dark);
+      background-image: radial-gradient(rgba(234, 227, 210, 0.06) 1px, transparent 0);
+      background-size: 14px 14px;
+      border: var(--stroke-heavy);
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 8px 8px 0px #000000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    @media (max-width: 430px) {
+      .phone-chassis {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        box-shadow: none;
+      }
+    }
+
+    /* ==========================================================================
+       3. TOP BRAND BAR (LIGHT ORBIT INLINE SVG + TELEMETRY BADGE)
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px 10px;
+      background-color: var(--gs-void-panel);
+      border-bottom: var(--stroke-heavy);
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      filter: drop-shadow(2px 2px 0px #000000);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: var(--gs-cream-light);
+      text-transform: uppercase;
+    }
+
+    .brand-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gs-lcd-glow);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .net-pill {
+      background-color: var(--gs-lcd-bg);
+      color: var(--gs-lcd-glow);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: var(--radius-pill);
+      box-shadow: 2px 2px 0px #000000;
+      padding: 4px 10px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .net-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--gs-lcd-glow);
+      box-shadow: 0 0 6px var(--gs-lcd-glow);
+    }
+
+    /* ==========================================================================
+       4. SIBLING SCREENS CONTAINER
+       ========================================================================== */
+    .screen {
+      flex: 1;
+      min-height: 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .screen-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      color: var(--gs-cream-light);
+    }
+
+    .screen-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gs-cream-dark);
+      opacity: 0.75;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       5. THUMB-FRIENDLY CREAM KEYCAPS & BUTTONS (MIN 48px HEIGHT)
+       ========================================================================== */
+    .key-btn {
+      min-height: 48px;
+      background-color: var(--gs-cream-light);
+      color: var(--gs-ink-black);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-key);
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.1s ease;
+    }
+
+    .key-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-key-pressed);
+    }
+
+    .key-green {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+    }
+
+    .key-orange {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+    }
+
+    .key-dark {
+      background-color: var(--gs-void-raised);
+      color: var(--gs-cream-light);
+      border-color: var(--gs-ink-black);
+    }
+
+    /* ==========================================================================
+       6. SCREEN 1: STATIONS HOME (#screenStations)
+       ========================================================================== */
+    #stationList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .st-row {
+      min-height: 74px;
+      background-color: var(--gs-cream);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+
+    .st-row:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000000;
+    }
+
+    .st-row.active {
+      background-color: var(--gs-cream-light);
+      outline: 2.5px solid var(--gs-lcd-glow);
+    }
+
+    .st-row.offline {
+      background-color: var(--gs-void-panel);
+      color: var(--gs-cream-dark);
+      border-color: var(--gs-ink-black);
+    }
+
+    .st-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--gs-ink-black);
+      background-color: var(--gs-cream-dark);
+      flex-shrink: 0;
+    }
+
+    .st-row.online .st-dot {
+      background-color: var(--gs-lcd-glow);
+      box-shadow: 0 0 7px var(--gs-lcd-glow);
+    }
+
+    .st-row.offline .st-dot {
+      background-color: var(--gs-signal-orange);
+    }
+
+    .st-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: var(--stroke-standard);
+      background-color: #0B5D3B;
+      flex-shrink: 0;
+    }
+
+    .st-row.offline .st-swatch {
+      opacity: 0.45;
+    }
+
+    .st-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .st-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .st-meta {
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0.78;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .st-power {
+      min-width: 56px;
+      min-height: 48px;
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .st-power::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--gs-lcd-glow);
+      border: 1.5px solid var(--gs-ink-black);
+    }
+
+    .st-power:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--gs-ink-black);
+    }
+
+    .st-power.off {
+      background-color: var(--gs-cream-dark);
+      color: var(--gs-ink-black);
+    }
+
+    .st-power.off::before {
+      background-color: var(--gs-signal-orange);
+    }
+
+    #emptyHint {
+      background-color: var(--gs-void-panel);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px 16px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--gs-cream-dark);
+    }
+
+    #addStation {
+      width: 100%;
+      min-height: 52px;
+      margin-top: auto;
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       7. SCREEN 2: STATION CONTROL (#screenControl)
+       ========================================================================== */
+    .ctl-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #backBtn {
+      min-height: 48px;
+      padding: 0 12px;
+      font-size: 11.5px;
+    }
+
+    .ctl-room-info {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+
+    #ctlName {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gs-cream-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #ctlStatus {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gs-lcd-glow);
+    }
+
+    /* Big Power Button (#power, .off) */
+    #power {
+      min-width: 78px;
+      min-height: 48px;
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-key);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    #power::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--gs-lcd-glow);
+      border: 1.5px solid var(--gs-ink-black);
+    }
+
+    #power:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-key-pressed);
+    }
+
+    #power.off {
+      background-color: var(--gs-cream-dark);
+      color: var(--gs-ink-black);
+    }
+
+    #power.off::before {
+      background-color: var(--gs-signal-orange);
+    }
+
+    /* Offline Alert Banner (#offlineBanner) */
+    #offlineBanner {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-key);
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Shared Glowing LCD Strip (Matches Desktop Orbital Station) */
+    .lcd-bezel {
+      background-color: var(--gs-lcd-bg);
+      background-image:
+        linear-gradient(rgba(56, 242, 154, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 242, 154, 0.06) 1px, transparent 1px);
+      background-size: 4px 4px;
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85), var(--shadow-card);
+      padding: 10px 12px;
+      color: var(--gs-lcd-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .lcd-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lcd-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #lcdSwatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background-color: #0B5D3B;
+      border: 2px solid var(--gs-lcd-glow);
+      flex-shrink: 0;
+    }
+
+    .lcd-mode-col {
+      min-width: 0;
+    }
+
+    #lcdMode {
+      font-family: var(--font-lcd);
+      font-size: 20px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(56, 242, 154, 0.65);
+    }
+
+    #lcdInfo {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lcd-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .lcd-lvl-tag {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--gs-signal-orange-bright);
+    }
+
+    #lcdBrt {
+      font-family: var(--font-lcd);
+      font-size: 24px;
+      line-height: 1;
+      text-shadow: 0 0 8px rgba(56, 242, 154, 0.65);
+    }
+
+    .lcd-bot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #lcdHex {
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 58px;
+    }
+
+    .meter {
+      flex: 1;
+      height: 8px;
+      background-color: var(--gs-lcd-dim);
+      border: 1.5px solid rgba(56, 242, 154, 0.5);
+      border-radius: 4px;
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    #lcdMeter {
+      height: 100%;
+      width: 72%;
+      background-color: var(--gs-lcd-glow);
+      border-radius: 2px;
+      box-shadow: 0 0 6px var(--gs-lcd-glow);
+    }
+
+    /* Master Brightness Card (#brt + #brtVal) */
+    .cream-card {
+      background-color: var(--gs-cream);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+    }
+
+    .brt-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brt-label::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--gs-signal-orange);
+      border: 1.5px solid var(--gs-ink-black);
+    }
+
+    #brtVal {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gs-bottle-green);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* Thumb-Friendly Cartoon Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      background-color: var(--gs-cream-dark);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: var(--radius-pill);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--gs-signal-orange);
+      border: 2.5px solid var(--gs-ink-black);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--gs-signal-orange);
+      border: 2.5px solid var(--gs-ink-black);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      cursor: pointer;
+    }
+
+    /* 3x2 Mode Keys (.pad, .n, .t, .active — min 48px+) */
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pad {
+      min-height: 66px;
+      background-color: var(--gs-cream-light);
+      color: var(--gs-ink-black);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-key);
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+
+    .pad::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--gs-cream-dark);
+      border: 1.5px solid var(--gs-ink-black);
+    }
+
+    .pad:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-key-pressed);
+    }
+
+    .pad .n {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .pad .t {
+      align-self: flex-end;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .pad.active {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+    }
+
+    .pad.active::after {
+      background-color: var(--gs-lcd-glow);
+      box-shadow: 0 0 5px var(--gs-lcd-glow);
+    }
+
+    .pad.active .t {
+      color: var(--gs-lcd-glow);
+    }
+
+    /* Mode Context Cards (div.card[data-panel]) */
+    .card {
+      background-color: var(--gs-cream-light);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 56px;
+      height: 48px;
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+    }
+
+    #swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    #swatches button {
+      min-height: 48px;
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      cursor: pointer;
+    }
+
+    #swatches button:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--gs-ink-black);
+    }
+
+    /* Playlist Rows (#plist -> div.pl) */
+    #plist {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pl {
+      min-height: 48px;
+      background-color: var(--gs-cream);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .pl.active {
+      background-color: var(--gs-bottle-green);
+      color: var(--gs-cream-light);
+    }
+
+    .pl .idx {
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .pl .nm {
+      flex: 1;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pl .dots {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pl .dots i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gs-ink-black);
+      font-style: normal;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--gs-ink-black);
+    }
+
+    /* Schedule Toggle Card (#schedOn + #schedInfo) */
+    .sched-card {
+      background-color: var(--gs-cream);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .sched-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sched-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    #schedInfo {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gs-bottle-green);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Toggle Switch (button.switch, .on) */
+    button.switch {
+      position: relative;
+      width: 56px;
+      min-height: 34px;
+      background-color: var(--gs-cream-dark);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-pill);
+      box-shadow: 2px 2px 0px var(--gs-ink-black);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    button.switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background-color: var(--gs-cream-light);
+      border: 2px solid var(--gs-ink-black);
+      transition: transform 0.14s ease;
+    }
+
+    button.switch.on {
+      background-color: var(--gs-bottle-green);
+    }
+
+    button.switch.on::after {
+      transform: translateX(22px);
+      background-color: var(--gs-lcd-glow);
+    }
+
+    /* ==========================================================================
+       8. SCREEN 3: PAIR NEW STATION (#screenPair)
+       ========================================================================== */
+    .pair-form {
+      background-color: var(--gs-cream);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-block label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gs-bottle-green);
+    }
+
+    .field-block input {
+      width: 100%;
+      min-height: 48px;
+      background-color: var(--gs-cream-light);
+      color: var(--gs-ink-black);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      padding: 0 12px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* Large LCD-style 6-Digit Pairing Code Input (#addCode) */
+    #addCode {
+      min-height: 62px;
+      background-color: var(--gs-lcd-bg);
+      color: var(--gs-lcd-glow);
+      border: var(--stroke-heavy);
+      font-family: var(--font-lcd);
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(56, 242, 154, 0.7);
+    }
+
+    #addCode::placeholder {
+      color: var(--gs-lcd-dim);
+      text-shadow: none;
+    }
+
+    #addStatus {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gs-bottle-green);
+      min-height: 16px;
+    }
+
+    .pair-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+    }
+
+    .steps-card {
+      background-color: var(--gs-void-panel);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--gs-cream-light);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .step-badge {
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+      border: 2px solid var(--gs-ink-black);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 800;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       9. BOTTOM SHEET: ADD TO HOME SCREEN (#installHint)
+       ========================================================================== */
+    #installHint {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.76);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .install-sheet {
+      width: 100%;
+      background-color: var(--gs-cream);
+      color: var(--gs-ink-black);
+      border: var(--stroke-heavy);
+      border-radius: 16px;
+      box-shadow: 0 -4px 0px var(--gs-ink-black), 6px 6px 0px #000000;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .install-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: var(--stroke-standard);
+    }
+
+    .install-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gs-bottle-green);
+    }
+
+    .install-close {
+      min-width: 48px;
+      min-height: 48px;
+      background-color: var(--gs-signal-orange);
+      color: var(--gs-ink-black);
+      border: var(--stroke-standard);
+      border-radius: var(--radius-key);
+      box-shadow: var(--shadow-ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .install-body {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       LIGHT ORBIT MOBILE CHASSIS (iPHONE 390 x 844 DARK VOID)
+       ========================================================================== -->
+  <div class="phone-chassis" role="application" aria-label="Light Orbit Mobile Remote">
+
+    <!-- SHARED TOP BRAND BAR WITH INLINE LIGHT ORBIT SVG -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <!-- LIGHT ORBIT INLINE SVG ICON -->
+        <svg id="icon-light-orbit" class="brand-icon" width="40" height="40" viewBox="0 0 512 512" role="img" aria-label="Light Orbit Icon">
+          <rect x="16" y="16" width="480" height="480" rx="108" fill="#07261A" stroke="#121311" stroke-width="24" />
+          <rect x="46" y="46" width="420" height="420" rx="84" fill="none" stroke="#EAE3D2" stroke-width="16" />
+          <circle cx="256" cy="256" r="144" fill="none" stroke="#0B5D3B" stroke-width="24" />
+          <circle cx="256" cy="256" r="144" fill="none" stroke="#38F29A" stroke-width="12" stroke-dasharray="36 28" stroke-linecap="round" />
+          <circle cx="256" cy="256" r="78" fill="#F24E1E" stroke="#121311" stroke-width="22" />
+          <circle cx="256" cy="256" r="36" fill="#F6F2E9" stroke="#121311" stroke-width="16" />
+          <path d="M 340 120 A 64 64 0 0 1 392 172" fill="none" stroke="#38F29A" stroke-width="18" stroke-linecap="round" />
+          <path d="M 358 88 A 96 96 0 0 1 424 154" fill="none" stroke="#EAE3D2" stroke-width="16" stroke-linecap="round" />
+          <circle cx="154" cy="358" r="38" fill="#38F29A" stroke="#121311" stroke-width="18" />
+        </svg>
+
+        <div class="brand-titles">
+          <span class="brand-name">LIGHT ORBIT</span>
+          <span class="brand-tag">GROUND STATION REMOTE</span>
+        </div>
+      </div>
+
+      <div class="net-pill">POCKET LINK</div>
+    </header>
+
+    <!-- ========================================================================
+         1) SCREEN STATIONS — HOME LIST (#screenStations, VISIBLE BY DEFAULT)
+         ======================================================================== -->
+    <section id="screenStations" class="screen" aria-label="Paired Orbital Stations">
+      <div class="screen-head">
+        <h1 class="screen-title">STATIONS</h1>
+        <span class="screen-sub">2 NODES PAIRED</span>
+      </div>
+
+      <!-- JS populates #stationList; two sample stations included for live preview -->
+      <div id="stationList">
+        <div class="st-row online active">
+          <span class="st-dot"></span>
+          <span class="st-swatch" style="background-color: #0B5D3B;"></span>
+          <div class="st-text">
+            <span class="st-name">STUDIO MAIN</span>
+            <span class="st-meta">ONLINE • COLOR 72%</span>
+          </div>
+          <button class="st-power" type="button" aria-label="Toggle Studio Main Power">ON</button>
+        </div>
+
+        <div class="st-row offline">
+          <span class="st-dot"></span>
+          <span class="st-swatch" style="background-color: #F24E1E;"></span>
+          <div class="st-text">
+            <span class="st-name">LIVING ROOM</span>
+            <span class="st-meta">OFFLINE • LAST SEEN 2H</span>
+          </div>
+          <button class="st-power off" type="button" aria-label="Toggle Living Room Power">OFF</button>
+        </div>
+      </div>
+
+      <!-- Shown by JS when #stationList has zero stations -->
+      <div id="emptyHint" class="hidden">
+        No Orbital Stations paired yet. Tap <strong>+ ADD STATION</strong> below and enter the 6-digit code from your desktop app.
+      </div>
+
+      <button id="addStation" class="key-btn key-green" type="button">+ ADD STATION</button>
+    </section>
+
+    <!-- ========================================================================
+         2) SCREEN CONTROL — SINGLE STATION REMOTE (#screenControl, HIDDEN)
+         ======================================================================== -->
+    <section id="screenControl" class="screen hidden" aria-label="Station Remote Control">
+      <!-- Top Room Navigation & Big Power -->
+      <div class="ctl-nav">
+        <button id="backBtn" class="key-btn key-dark" type="button">&lt; STATIONS</button>
+        <div class="ctl-room-info">
+          <span id="ctlName">STUDIO MAIN</span>
+          <span id="ctlStatus">ONLINE</span>
+        </div>
+        <button id="power" type="button">POWER</button>
+      </div>
+
+      <!-- Offline Banner (hidden when station is online) -->
+      <div id="offlineBanner" class="hidden">
+        STATION OFFLINE — CHECK PC OR WI-FI
+      </div>
+
+      <!-- Shared LCD Telemetry Strip (Matches Desktop Orbital Station) -->
+      <div class="lcd-bezel">
+        <div class="lcd-mid">
+          <div class="lcd-left">
+            <div id="lcdSwatch" style="background-color: #0B5D3B;"></div>
+            <div class="lcd-mode-col">
+              <div id="lcdMode">COLOR</div>
+              <div id="lcdInfo">SOLID CHROMA • 5 DEVICES</div>
+            </div>
+          </div>
+          <div class="lcd-right">
+            <div class="lcd-lvl-tag">LEVEL %</div>
+            <div id="lcdBrt">072</div>
+          </div>
+        </div>
+        <div class="lcd-bot">
+          <span id="lcdHex">#0B5D3B</span>
+          <div class="meter">
+            <div id="lcdMeter" style="width: 72%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Brightness Slider (#brt + #brtVal) -->
+      <div class="cream-card">
+        <div class="brt-row">
+          <label class="brt-label" for="brt">MASTER BRT</label>
+          <input id="brt" type="range" min="1" max="100" value="72" />
+          <b id="brtVal">72%</b>
+        </div>
+      </div>
+
+      <!-- 3x2 Mode Keys -->
+      <div class="pad-grid" role="group" aria-label="Lighting Modes">
+        <button class="pad active" type="button" data-mode="color">
+          <span class="n">01</span>
+          <span class="t">color</span>
+        </button>
+        <button class="pad" type="button" data-mode="white">
+          <span class="n">02</span>
+          <span class="t">white</span>
+        </button>
+        <button class="pad" type="button" data-mode="playlist">
+          <span class="n">03</span>
+          <span class="t">playlist</span>
+        </button>
+        <button class="pad" type="button" data-mode="screen">
+          <span class="n">04</span>
+          <span class="t">screen</span>
+        </button>
+        <button class="pad" type="button" data-mode="audio">
+          <span class="n">05</span>
+          <span class="t">sound</span>
+        </button>
+        <button class="pad" type="button" data-mode="studio">
+          <span class="n">06</span>
+          <span class="t">studio</span>
+        </button>
+      </div>
+
+      <!-- Context Cards Per Mode (div.card[data-panel]) -->
+      <div class="card" data-panel="color">
+        <div class="card-head">
+          <span>SOLID COLOR &amp; SWATCHES</span>
+          <input id="colorPick" type="color" value="#0B5D3B" aria-label="Color Picker" />
+        </div>
+        <div id="swatches">
+          <button type="button" style="background: #0B5D3B;" aria-label="Bottle Green"></button>
+          <button type="button" style="background: #F24E1E;" aria-label="Signal Orange"></button>
+          <button type="button" style="background: #38F29A;" aria-label="Phosphor Mint"></button>
+          <button type="button" style="background: #3B82F6;" aria-label="Orbital Blue"></button>
+        </div>
+      </div>
+
+      <div class="card hidden" data-panel="white">
+        <div class="card-head"><span>02 // PURE WHITE</span></div>
+        <p class="hint-text">Clean studio white across room LEDs and Razer gear. Adjust brightness above.</p>
+      </div>
+
+      <div class="card hidden" data-panel="playlist">
+        <div class="card-head"><span>03 // NAMED PLAYLISTS</span></div>
+        <div id="plist">
+          <div class="pl active">
+            <span class="idx">01</span>
+            <span class="nm">DEEP ORBIT DRIFT</span>
+            <span class="dots">
+              <i style="background: #0B5D3B;"></i>
+              <i style="background: #38F29A;"></i>
+            </span>
+          </div>
+          <div class="pl">
+            <span class="idx">02</span>
+            <span class="nm">SOLAR FLARE PULSE</span>
+            <span class="dots">
+              <i style="background: #F24E1E;"></i>
+              <i style="background: #FACC15;"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hidden" data-panel="screen">
+        <div class="card-head"><span>04 // SCREEN SYNC</span></div>
+        <p class="hint-text">Mirroring live desktop display colors in real time from Orbital Station.</p>
+      </div>
+
+      <div class="card hidden" data-panel="audio">
+        <div class="card-head"><span>05 // SOUND REACTIVE</span></div>
+        <p class="hint-text">Pulsing room lights and Chroma devices to desktop system audio.</p>
+      </div>
+
+      <div class="card hidden" data-panel="studio">
+        <div class="card-head"><span>06 // STUDIO PRODUCTION</span></div>
+        <p class="hint-text">Low-latency DAW &amp; session lighting active on host computer.</p>
+      </div>
+
+      <!-- Weekly Schedule Toggle Card (#schedOn + #schedInfo) -->
+      <div class="sched-card">
+        <div class="sched-copy">
+          <span class="sched-title">WEEKLY SCHEDULE</span>
+          <span id="schedInfo">ACTIVE • NEXT: 23:00 OFF</span>
+        </div>
+        <button id="schedOn" class="switch on" type="button" aria-label="Toggle Weekly Schedule"></button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3) SCREEN PAIR — ADD A STATION (#screenPair, HIDDEN)
+         ======================================================================== -->
+    <section id="screenPair" class="screen hidden" aria-label="Pair Orbital Station">
+      <div class="screen-head">
+        <h1 class="screen-title">PAIR STATION</h1>
+        <span class="screen-sub">LINK NODE</span>
+      </div>
+
+      <div class="pair-form">
+        <div class="field-block">
+          <label for="addName">ROOM NAME (OPTIONAL)</label>
+          <input id="addName" type="text" placeholder="e.g. STUDIO MAIN" />
+        </div>
+
+        <div class="field-block">
+          <label for="addUrl">STATION ADDRESS</label>
+          <input id="addUrl" type="text" placeholder="https://your-pc.your-tailnet.ts.net" />
+        </div>
+
+        <div class="field-block">
+          <label for="addCode">6-DIGIT PAIRING CODE</label>
+          <input id="addCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
+        </div>
+
+        <div id="addStatus"></div>
+
+        <div class="pair-actions">
+          <button id="addCancel" class="key-btn key-dark" type="button">CANCEL</button>
+          <button id="addConfirm" class="key-btn key-orange" type="button">CONNECT NODE</button>
+        </div>
+      </div>
+
+      <!-- 3-Step Pairing Explainer -->
+      <div class="steps-card">
+        <div class="step-item">
+          <span class="step-badge">01</span>
+          <span>Open <strong>Orbital Station &gt; Remote</strong> on your Windows PC.</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">02</span>
+          <span>Type the station address and 6-digit LCD code above.</span>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">03</span>
+          <span>Tap <strong>Connect Node</strong> — done!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         BOTTOM SHEET: iPHONE ADD TO HOME SCREEN (#installHint, HIDDEN)
+         ======================================================================== -->
+    <div id="installHint" class="hidden">
+      <div class="install-sheet" role="dialog" aria-modal="true" aria-label="Install Light Orbit">
+        <div class="install-head">
+          <h2 class="install-title">INSTALL LIGHT ORBIT</h2>
+          <button class="install-close" type="button" data-close aria-label="Close">X</button>
+        </div>
+        <p class="install-body">
+          For full-screen pocket control on iPhone: tap Safari’s <strong>Share</strong> button at the bottom of your screen, then choose <strong>Add to Home Screen</strong>.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+<script src="orbit.js"></script>
+</body>
+</html>
