@@ -1126,6 +1126,13 @@
       }
     }
 
+    /* phones: the app screenshots appear in Products right below, so skip the preview box in the dark band */
+    @media (max-width: 767px) {
+      .hero-canvas {
+        display: none;
+      }
+    }
+
     @media (max-width: 560px) {
       .band {
         padding: 36px 18px;
