@@ -200,7 +200,21 @@ $('addConfirm').onclick = async () => {
 (function () {
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   let dismissed = false; try { dismissed = localStorage.getItem('lightorbit.hint') === '1'; } catch (e) {}
-  if (/iPhone|iPad/.test(navigator.userAgent) && !standalone && !dismissed) $('installHint').classList.remove('hidden');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const btn = $('installBtn');
+  let androidPrompt = null;
+  // Android / Chrome: real install prompt
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); androidPrompt = e; if (!standalone) btn.classList.remove('hidden'); });
+  window.addEventListener('appinstalled', () => btn.classList.add('hidden'));
+  // iPhone: Safari has no prompt, so show the steps (once on its own, any time from the button)
+  if (ios && !standalone) {
+    btn.classList.remove('hidden');
+    if (!dismissed && !location.hash.includes('s=')) $('installHint').classList.remove('hidden');
+  }
+  btn.onclick = async () => {
+    if (androidPrompt) { androidPrompt.prompt(); try { await androidPrompt.userChoice; } catch (e) {} androidPrompt = null; return; }
+    $('installHint').classList.remove('hidden');
+  };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { $('installHint').classList.add('hidden'); try { localStorage.setItem('lightorbit.hint', '1'); } catch (e) {} });
 })();
 
