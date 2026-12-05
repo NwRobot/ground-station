@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Light Orbit">
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#07261A" stroke="#121311" stroke-width="22"/>
+  <rect x="46" y="46" width="420" height="420" rx="84" fill="none" stroke="#EAE3D2" stroke-width="14"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#0B5D3B" stroke-width="22"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#38F29A" stroke-width="10" stroke-dasharray="36 28" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="78" fill="#F24E1E" stroke="#121311" stroke-width="20"/>
+  <circle cx="256" cy="256" r="36" fill="#F6F2E9" stroke="#121311" stroke-width="14"/>
+  <path d="M 340 120 A 64 64 0 0 1 392 172" fill="none" stroke="#38F29A" stroke-width="16" stroke-linecap="round"/>
+  <path d="M 358 88 A 96 96 0 0 1 424 154" fill="none" stroke="#EAE3D2" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="154" cy="358" r="36" fill="#38F29A" stroke="#121311" stroke-width="16"/>
+</svg>

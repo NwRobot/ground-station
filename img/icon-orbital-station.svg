@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Orbital Station">
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#EAE3D2" stroke="#121311" stroke-width="22"/>
+  <rect x="54" y="54" width="404" height="404" rx="76" fill="#0B5D3B" stroke="#121311" stroke-width="16"/>
+  <circle cx="114" cy="114" r="14" fill="#38F29A" stroke="#121311" stroke-width="8"/>
+  <path d="M 104 316 C 72 264, 152 178, 256 142 C 360 106, 434 134, 408 196" fill="none" stroke="#121311" stroke-width="34" stroke-linecap="round"/>
+  <path d="M 104 316 C 72 264, 152 178, 256 142 C 360 106, 434 134, 408 196" fill="none" stroke="#EAE3D2" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="108" fill="#F6F2E9" stroke="#121311" stroke-width="22"/>
+  <circle cx="256" cy="256" r="66" fill="#38F29A" stroke="#121311" stroke-width="14"/>
+  <path d="M 222 222 A 46 46 0 0 1 278 214" fill="none" stroke="#F6F2E9" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 408 196 C 440 248, 360 334, 256 370 C 152 406, 78 378, 104 316" fill="none" stroke="#121311" stroke-width="36" stroke-linecap="round"/>
+  <path d="M 408 196 C 440 248, 360 334, 256 370 C 152 406, 78 378, 104 316" fill="none" stroke="#EAE3D2" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="384" cy="274" r="34" fill="#F24E1E" stroke="#121311" stroke-width="16"/>
+</svg>
