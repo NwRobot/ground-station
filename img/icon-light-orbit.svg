@@ -1,11 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Light Orbit">
-  <rect x="16" y="16" width="480" height="480" rx="108" fill="#07261A" stroke="#121311" stroke-width="22"/>
-  <rect x="46" y="46" width="420" height="420" rx="84" fill="none" stroke="#EAE3D2" stroke-width="14"/>
-  <circle cx="256" cy="256" r="144" fill="none" stroke="#0B5D3B" stroke-width="22"/>
-  <circle cx="256" cy="256" r="144" fill="none" stroke="#38F29A" stroke-width="10" stroke-dasharray="36 28" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="78" fill="#F24E1E" stroke="#121311" stroke-width="20"/>
-  <circle cx="256" cy="256" r="36" fill="#F6F2E9" stroke="#121311" stroke-width="14"/>
-  <path d="M 340 120 A 64 64 0 0 1 392 172" fill="none" stroke="#38F29A" stroke-width="16" stroke-linecap="round"/>
-  <path d="M 358 88 A 96 96 0 0 1 424 154" fill="none" stroke="#EAE3D2" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="154" cy="358" r="36" fill="#38F29A" stroke="#121311" stroke-width="16"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Light Orbit App Icon">
+  <!-- Outer warm cream tile (survives iOS squircle mask and reads on dark & light backgrounds) -->
+  <rect x="14" y="14" width="484" height="484" rx="112" fill="#DCC9A9" stroke="#1E1D1A" stroke-width="22"/>
+
+  <!-- Hard offset ink shadow behind inner patch -->
+  <rect x="74" y="78" width="376" height="376" rx="80" fill="#1E1D1A"/>
+
+  <!-- Inner brick-red pocket remote sky field -->
+  <rect x="58" y="60" width="376" height="376" rx="80" fill="#B83A2D" stroke="#1E1D1A" stroke-width="20"/>
+
+  <!-- Back half of chunky tilted orbit ring -->
+  <path d="M 108 310 C 82 254, 152 174, 246 144 C 340 114, 404 142, 384 196" fill="none" stroke="#1E1D1A" stroke-width="40" stroke-linecap="round"/>
+  <path d="M 108 310 C 82 254, 152 174, 246 144 C 340 114, 404 142, 384 196" fill="none" stroke="#DCC9A9" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Central warm glowing cream light orb -->
+  <circle cx="246" cy="248" r="88" fill="#DCC9A9" stroke="#1E1D1A" stroke-width="20"/>
+  <!-- Tiny specular highlight on light orb -->
+  <path d="M 206 212 A 54 54 0 0 1 264 196" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Front half of chunky tilted orbit ring -->
+  <path d="M 384 196 C 410 252, 340 332, 246 362 C 152 392, 88 364, 108 310" fill="none" stroke="#1E1D1A" stroke-width="42" stroke-linecap="round"/>
+  <path d="M 384 196 C 410 252, 340 332, 246 362 C 152 392, 88 364, 108 310" fill="none" stroke="#DCC9A9" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Orbiting sage-green satellite -->
+  <circle cx="352" cy="198" r="42" fill="#4E6851" stroke="#1E1D1A" stroke-width="18"/>
+  <circle cx="338" cy="184" r="9" fill="#FFFFFF"/>
+
+  <!-- Friendly pocket-link signal arcs in upper-left sky -->
+  <path d="M 118 148 A 34 34 0 0 1 154 114" fill="none" stroke="#DCC9A9" stroke-width="13" stroke-linecap="round"/>
+  <path d="M 96 130 A 58 58 0 0 1 152 88" fill="none" stroke="#DCC9A9" stroke-width="11" stroke-linecap="round"/>
 </svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Ground Station Favicon">
+  <!-- Bold chunky sage tile with thick ink outline for crisp 16px-32px rendering -->
+  <rect x="24" y="24" width="464" height="464" rx="124" fill="#4E6851" stroke="#1E1D1A" stroke-width="32"/>
+
+  <!-- Simplified cream ground dish + base (bottom-left) -->
+  <path d="M 116 400 H 294" fill="none" stroke="#1E1D1A" stroke-width="32" stroke-linecap="round"/>
+  <path d="M 152 396 L 200 308 L 252 396 Z" fill="#DCC9A9" stroke="#1E1D1A" stroke-width="26" stroke-linejoin="round"/>
+  <path d="M 102 222 C 88 316, 206 376, 286 310 Z" fill="#DCC9A9" stroke="#1E1D1A" stroke-width="28" stroke-linejoin="round"/>
+
+  <!-- Single bold cream signal arc -->
+  <path d="M 244 196 A 54 54 0 0 1 278 242" fill="none" stroke="#DCC9A9" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- Oversized brick-red orbiting sun/light (top-right) -->
+  <circle cx="354" cy="158" r="82" fill="#B83A2D" stroke="#1E1D1A" stroke-width="28"/>
+  <circle cx="328" cy="134" r="16" fill="#FFFFFF"/>
+</svg>
