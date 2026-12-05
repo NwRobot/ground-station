@@ -168,13 +168,15 @@ $('addStation').onclick = () => {
   $('addCode').value = '';
   // opened straight from a station (http://station:47615/orbit/) -> prefill its address
   if (!$('addUrl').value && location.pathname.startsWith('/orbit')) $('addUrl').value = location.origin;
+  // the long link stays tucked away: scanning the QR fills it in
+  $('urlBlock').classList.toggle('hidden', !$('addUrl').value); $('showUrl').classList.toggle('hidden', !!$('addUrl').value);
   show('screenPair');
 };
 $('addCancel').onclick = () => { show('screenStations'); renderList(); };
 $('addCode').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); };
 $('addConfirm').onclick = async () => {
   const url = normUrl($('addUrl').value), code = $('addCode').value.trim();
-  if (!url) { $('addStatus').textContent = 'type the station address shown in Orbital Station > Remote'; return; }
+  if (!url) { $('addStatus').textContent = 'tap Scan QR code and point it at Orbital Station > Phone remote'; return; }
   if (code.length !== 6) { $('addStatus').textContent = 'the code has 6 digits'; return; }
   if (location.protocol === 'https:' && url.startsWith('http:')) { $('addStatus').textContent = 'use the https:// address shown in Orbital Station > Remote'; return; }
   $('addStatus').textContent = 'connecting…';
@@ -204,7 +206,64 @@ $('addConfirm').onclick = async () => {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+// ---- QR pairing (2.2): Orbital Station shows a QR with  .../orbit/#s=<station url>&c=<code>&n=<name>
+// read it with the in-app scanner, or open it from the iPhone camera -> fields fill in and it connects by itself
+function pairFromText(text) {
+  let p;
+  try { const u = new URL(String(text).trim()); p = new URLSearchParams(u.hash.replace(/^#/, '')); } catch (e) { return false; }
+  const s = p.get('s'), c = (p.get('c') || '').replace(/\D/g, '');
+  if (!s || c.length !== 6) return false;
+  show('screenPair');
+  $('addUrl').value = s; $('addCode').value = c;
+  if (!$('addName').value && p.get('n')) $('addName').placeholder = p.get('n');
+  $('urlBlock').classList.add('hidden');
+  $('addStatus').textContent = 'found ' + (p.get('n') || 'your station') + ' - connecting…';
+  $('addConfirm').click();
+  return true;
+}
+function loadScript(src) {
+  return new Promise((ok, bad) => { if (window.jsQR) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+}
+let scanStream = null, scanTimer = 0;
+function stopScan() {
+  cancelAnimationFrame(scanTimer);
+  if (scanStream) scanStream.getTracks().forEach(t => t.stop());
+  scanStream = null; $('scanner').classList.add('hidden');
+}
+async function startScan() {
+  $('addStatus').textContent = '';
+  try {
+    await loadScript('jsQR.js');
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+  } catch (e) {
+    $('addStatus').textContent = 'camera not available - allow camera access, or point the iPhone Camera app at the QR code';
+    return;
+  }
+  const v = $('scanVideo'), cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  v.srcObject = scanStream; v.setAttribute('playsinline', ''); await v.play().catch(() => {});
+  $('scanner').classList.remove('hidden');
+  const tick = () => {
+    if (!scanStream) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      const w = 480, h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h;
+      cx.drawImage(v, 0, 0, w, h);
+      const hit = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+      if (hit && hit.data) {
+        stopScan();
+        if (!pairFromText(hit.data)) $('addStatus').textContent = 'that QR is not a Ground Station code - use the one in Orbital Station > Phone remote';
+        return;
+      }
+    }
+    scanTimer = requestAnimationFrame(tick);
+  };
+  tick();
+}
+$('scanQr').onclick = startScan;
+$('scanClose').onclick = stopScan;
+$('showUrl').onclick = () => { $('urlBlock').classList.remove('hidden'); $('showUrl').classList.add('hidden'); $('addUrl').focus(); };
+
 // ---- start
 show('screenStations'); renderList(); refreshAll();
+if (location.hash.includes('s=')) { const h = location.href; history.replaceState(null, '', location.pathname); pairFromText(h); }
 setInterval(() => { if (!$('screenStations').classList.contains('hidden')) refreshAll(); }, 8000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { current ? pollControl() : refreshAll(); } });

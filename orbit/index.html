@@ -1479,7 +1479,18 @@
       color: var(--ink);
       font-weight: 700;
     }
-  </style>
+  
+    /* ===== QR pairing (2.2) ===== */
+    .scan-btn { width: 100%; min-height: 58px; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .scan-or { margin: 2px 2px 4px; font-size: 13px; line-height: 1.45; color: rgba(30, 29, 26, 0.75); text-align: center; }
+    .link-btn { background: none; border: 0; padding: 6px 2px; font: 600 13px var(--font-body, Rubik, sans-serif); color: #B83A2D; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; align-self: center; }
+    #scanner { position: fixed; inset: 0; z-index: 200; background: rgba(30, 29, 26, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    #scanner.hidden { display: none; }
+    .scan-card { width: min(380px, 100%); background: #DCC9A9; border: 3px solid #1E1D1A; border-radius: 22px; box-shadow: 6px 6px 0 #1E1D1A; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .scan-head { display: flex; align-items: center; justify-content: space-between; font-family: Fredoka, Rubik, sans-serif; font-size: 19px; }
+    .scan-view { position: relative; aspect-ratio: 1; border: 3px solid #1E1D1A; border-radius: 16px; overflow: hidden; background: #1E1D1A; }
+    .scan-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scan-frame { position: absolute; inset: 18%; border: 4px dashed #F1E6D2; border-radius: 14px; box-shadow: 0 0 0 999px rgba(30, 29, 26, 0.35); }  </style>
 </head>
 <body>
 
@@ -1814,12 +1825,18 @@
       </div>
 
       <div class="pair-form">
+        <button id="scanQr" class="key-btn key-green scan-btn" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg>
+          Scan QR code
+        </button>
+        <p class="scan-or">Point it at <strong>Orbital Station → Phone remote</strong> on your PC. It fills in everything for you.</p>
+
         <div class="field-block">
           <label for="addName">Room name (optional)</label>
           <input id="addName" type="text" placeholder="e.g. My Room" />
         </div>
 
-        <div class="field-block">
+        <div id="urlBlock" class="field-block hidden">
           <label for="addUrl">Station link</label>
           <input id="addUrl" type="text" placeholder="https://your-pc.your-tailnet.ts.net" />
         </div>
@@ -1828,6 +1845,7 @@
           <label for="addCode">6-digit pairing code</label>
           <input id="addCode" type="text" inputmode="numeric" maxlength="6" placeholder="482910" />
         </div>
+        <button id="showUrl" class="link-btn" type="button">No camera? Type the station link instead</button>
 
         <div id="addStatus"></div>
 
@@ -1845,14 +1863,23 @@
         </div>
         <div class="step-item">
           <span class="step-badge">02</span>
-          <span>Type the link and the 6-digit code shown on screen above.</span>
+          <span>Tap <strong>Scan QR code</strong> and point your phone at the code on the PC screen.</span>
         </div>
         <div class="step-item">
           <span class="step-badge">03</span>
-          <span>Tap <strong>Connect room</strong> — you're all set!</span>
+          <span>It connects by itself. You're all set!</span>
         </div>
       </div>
     </section>
+
+    <!-- QR scanner (2.2) -->
+    <div id="scanner" class="hidden" role="dialog" aria-modal="true" aria-label="Scan the QR code">
+      <div class="scan-card">
+        <div class="scan-head"><b>Scan the QR code</b><button id="scanClose" class="install-close" type="button" aria-label="Close scanner">✕</button></div>
+        <div class="scan-view"><video id="scanVideo" muted playsinline></video><span class="scan-frame"></span></div>
+        <p class="scan-or">Orbital Station → <strong>Phone remote</strong> shows the code.</p>
+      </div>
+    </div>
 
     <!-- ========================================================================
          BOTTOM SHEET: iPHONE ADD TO HOME SCREEN (#installHint, HIDDEN)
@@ -1871,6 +1898,7 @@
 
   </div>
 
+  <script src="wheel.js"></script>
   <script src="orbit.js"></script>
 </body>
 </html>
