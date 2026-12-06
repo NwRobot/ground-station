@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GROUND STATION — Mission Control for the Light in Your Room</title>
-  <meta name="description" content="Mission control for the light in your room. Orbital Station for Windows and Light Orbit for iPhone & Android." />
+  <meta name="description" content="Mission control for the light in your room. Orbital Station for Windows and Mac, and Light Orbit for iPhone & Android." />
   <meta name="theme-color" content="#B83A2D" />
   <link rel="icon" href="favicon.png" />
 
@@ -792,6 +792,12 @@
       color: var(--paper);
     }
 
+    .plate-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .plate-cta .btn {
       width: 100%;
     }
@@ -1236,7 +1242,7 @@
         </h1>
         <p class="mast-tagline">Mission control for the light in your room.</p>
         <div class="mast-actions">
-          <a href="downloads/OrbitalStation.exe" class="btn btn-sage">Download for Windows</a>
+          <a id="heroDownload" href="downloads/OrbitalStation.exe" class="btn btn-sage">Download for Windows</a>
           <a href="orbit/" class="btn">Open Light Orbit</a>
         </div>
       </div>
@@ -1321,7 +1327,7 @@
               <div class="plate-top">
                 <img class="app-icon" src="img/icon-orbital-station.svg" alt="Orbital Station icon" />
                 <div>
-                  <span class="plate-tag">Windows Desktop App</span>
+                  <span class="plate-tag">Windows &amp; Mac Desktop App</span>
                   <h3 class="plate-name">Orbital Station</h3>
                 </div>
               </div>
@@ -1352,6 +1358,7 @@
 
             <div class="plate-cta">
               <a href="downloads/OrbitalStation.exe" class="btn btn-sage">Download for Windows →</a>
+              <a href="downloads/OrbitalStation-mac.zip" class="btn">Download for Mac →</a>
             </div>
           </article>
 
@@ -1406,7 +1413,7 @@
             <span class="step-num">01</span>
             <h3 class="step-title">Install Orbital Station</h3>
             <p class="step-copy">
-              Open <strong>Orbital Station</strong> on the Windows PC in your room. It finds your Wi-Fi lamps and connects to Razer Chroma automatically.
+              Open <strong>Orbital Station</strong> on the Windows PC or Mac in your room. It finds your Wi-Fi lamps and connects to Razer Chroma automatically.
             </p>
           </div>
 
@@ -1461,13 +1468,14 @@
             <div>
               <div class="dl-head">
                 <h3 class="dl-os">Mac</h3>
-                <span class="dl-pill">macOS</span>
+                <span class="dl-pill">macOS 13+</span>
               </div>
               <p class="dl-desc">
-                Orbital Station for Mac is on the way.
+                <strong>Orbital Station</strong> for the Mac in your room. Lamps, playlists, screen sync and the weekly plan.
               </p>
+              <div class="dl-how">Unzip → drag to Applications → right-click → Open</div>
             </div>
-            <button type="button" class="btn" disabled>Coming soon</button>
+            <a href="downloads/OrbitalStation-mac.zip" class="btn btn-sage">Download for Mac</a>
           </div>
 
           <!-- iPhone -->
@@ -1504,6 +1512,10 @@
         <div class="smartscreen-note">
           <span class="smartscreen-badge">Windows note</span>
           <span>Windows SmartScreen may appear because Orbital Station is a brand-new indie app—just click <strong>More info → Run anyway</strong>.</span>
+        </div>
+        <div class="smartscreen-note">
+          <span class="smartscreen-badge">Mac note</span>
+          <span>The first time, <strong>right-click the app → Open</strong>. If macOS still blocks it, go to <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. Allow <strong>Local Network</strong> (to find your lamps) and, for screen sync, <strong>Screen Recording</strong>. Razer and the sound modes are Windows-only for now.</span>
         </div>
       </div>
     </section>
@@ -1600,6 +1612,12 @@
   <script>
     (function () {
       document.documentElement.classList.add('js');
+      // on a Mac desktop, the main download button offers the Mac app
+      var hero = document.getElementById('heroDownload');
+      if (hero && /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) {
+        hero.href = 'downloads/OrbitalStation-mac.zip';
+        hero.textContent = 'Download for Mac';
+      }
       // FAQ: one tap opens / closes an answer
       document.querySelectorAll('.faq-item').forEach(function (item) {
         var btn = item.querySelector('.faq-q'), icon = item.querySelector('.faq-toggle-icon');
