@@ -3,1642 +3,774 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GROUND STATION — Mission Control for the Light in Your Room</title>
-  <meta name="description" content="Mission control for the light in your room. Orbital Station for Windows and Mac, and Light Orbit for iPhone & Android." />
-  <meta name="theme-color" content="#B83A2D" />
-  <link rel="icon" href="favicon.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500;600;700&family=Sixtyfour:SCAN@-16..16&family=Workbench&display=swap" rel="stylesheet" />
-
+  <title>COOL ALIEN THING — Calm Lighting &amp; Sound Tools</title>
+  <meta name="description" content="Free desktop and phone tools from COOL ALIEN THING: O1 Orbital Station for Wi-Fi lamps and Razer Chroma, L7 Light Orbit phone remote, and A3 Infiltrator voice processor (coming soon)." />
+  <meta name="theme-color" content="#1E1D1A" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon-180.png" />
   <style>
-    /* ==========================================================================
-       GROUND STATION — SCREEN-PRINTED POSTER & TYPE SPECIMEN WEBSITE
-       Layout reference: Type Darkroom (full-bleed alternating bands, scan-line
-       pixel display type, dim-to-bright arrow index, margin registration marks,
-       dark hero showcase panel, compact editorial copy & tiny footer credits).
-       Palette: Brick Red (#B83A2D), Warm Ink (#1E1D1A), Warm Cream (#DCC9A9),
-                Sage Green (#4E6851) + derived tints only.
-       ========================================================================== */
+    @font-face { font-family: "Oswald"; src: url("assets/fonts/Oswald-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/SpaceGrotesk-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/SpaceGrotesk-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 
     :root {
-      --red: #B83A2D;
-      --red-dark: #942B20;
-      --ink: #1E1D1A;
-      --ink-raised: #292722;
-      --ink-soft: #3D3A33;
-      --paper: #DCC9A9;
-      --paper-light: #EAE0CC;
-      --paper-bright: #F4ECDC;
-      --paper-dark: #CDB894;
-      --sage: #4E6851;
-      --sage-dark: #3B523E;
-      --sage-tint: #D5DDD0;
-      --on-dark: #FAF5EA;
-
-      --font-pixel: 'Sixtyfour', monospace;
-      --font-work: 'Workbench', monospace;
-      --font-body: 'Rubik', system-ui, -apple-system, sans-serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
-
-      --b-thick: 2.5px;
-      --shadow-sm: 2px 2px 0 var(--ink);
-      --shadow-md: 4px 4px 0 var(--ink);
-      --shadow-lg: 6px 6px 0 var(--ink);
-      --ease: 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: var(--font-body);
-      font-size: 15.5px;
-      line-height: 1.55;
-      color: var(--ink);
-      background-color: var(--ink);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      position: relative;
-    }
-
-    /* Subtle full-page risograph paper grain (CSS SVG data-URI only) */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 90;
-      opacity: 0.048;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    }
-
-    a {
-      color: inherit;
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 3px solid var(--paper-bright);
-      outline-offset: 3px;
-    }
-
-    .band-cream a:focus-visible,
-    .band-cream button:focus-visible {
-      outline-color: var(--red);
-    }
-
-    /* ==========================================================================
-       FULL-BLEED BAND SYSTEM + PRINT REGISTRATION CROP BLOCKS
-       ========================================================================== */
-    .band {
-      position: relative;
-      width: 100%;
-      padding: clamp(44px, 6vw, 84px) clamp(20px, 6vw, 84px);
-      overflow: hidden;
-    }
-
-    .band-red {
-      background-color: var(--red);
-      color: var(--on-dark);
-    }
-
-    .band-ink {
-      background-color: var(--ink);
-      color: var(--on-dark);
-    }
-
-    .band-cream {
-      background-color: var(--paper);
-      color: var(--ink);
-    }
-
-    .inner {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Print registration blocks in left/right margins (Type Darkroom motif) */
-    .reg {
-      position: absolute;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .reg-ink {
-      background-color: var(--ink);
-    }
-
-    .reg-red {
-      background-color: var(--red);
-    }
-
-    .reg-cream {
-      background-color: var(--paper);
-    }
-
-    .reg-v {
-      width: 24px;
-      height: 54px;
-    }
-
-    .reg-sq {
-      width: 24px;
-      height: 24px;
-    }
-
-    .reg-bar {
-      width: 30px;
-      height: 11px;
-    }
-
-    .reg-tick {
-      width: 22px;
-      height: 10px;
-    }
-
-    @media (max-width: 900px) {
-      .reg {
-        display: none;
-      }
-    }
-
-    /* Band Kicker & Section Headings */
-    .band-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .band-kicker::before {
-      content: "";
-      width: 12px;
-      height: 12px;
-      display: inline-block;
-      background: currentColor;
-    }
-
-    .band-red .band-kicker {
-      color: var(--paper-bright);
-    }
-
-    .band-ink .band-kicker {
-      color: var(--paper);
-    }
-
-    .band-cream .band-kicker {
-      color: var(--red-dark);
-    }
-
-    .band-heading {
-      font-family: var(--font-work);
-      font-size: clamp(32px, 5vw, 56px);
-      font-weight: 400;
-      line-height: 0.98;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      margin-bottom: 28px;
-    }
-
-    /* ==========================================================================
-       SHARED TACTILE BUTTONS (SAGE GREEN FOR DOWNLOADS, CREAM & BRICK ACCENTS)
-       ========================================================================== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 48px;
-      padding: 11px 20px;
-      border-radius: 14px;
-      border: var(--b-thick) solid var(--ink);
-      background-color: var(--paper-light);
-      color: var(--ink);
-      font-family: var(--font-body);
-      font-size: 14.5px;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: var(--shadow-md);
-      cursor: pointer;
-      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
-    }
-
-    .btn:hover {
-      background-color: var(--paper-bright);
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--ink);
-    }
-
-    .btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-    }
-
-    .btn-sage {
-      background-color: var(--sage);
-      color: var(--on-dark);
-    }
-
-    .btn-sage:hover {
-      background-color: var(--sage-dark);
-      color: var(--on-dark);
-    }
-
-    .btn-red {
-      background-color: var(--red);
-      color: var(--on-dark);
-    }
-
-    .btn-red:hover {
-      background-color: var(--red-dark);
-      color: var(--on-dark);
-    }
-
-    .band-ink .btn {
-      border-color: var(--paper);
-      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.75);
-    }
-
-    .band-ink .btn:hover {
-      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.85);
-    }
-
-    .btn[disabled] {
-      background-color: var(--ink-raised);
-      color: var(--paper-dark);
-      border-color: rgba(220, 201, 169, 0.35);
-      box-shadow: none;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn[disabled]:hover {
-      background-color: var(--ink-raised);
-      transform: none;
-      box-shadow: none;
-    }
-
-    /* ==========================================================================
-       BAND 0: HEADER NAV + GIANT SCAN-LINE HERO MASTHEAD (BRICK RED)
-       ========================================================================== */
-    .band-mast {
-      padding-top: 22px;
-      padding-bottom: clamp(42px, 5.5vw, 72px);
-    }
-
-    .site-nav-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: clamp(32px, 5vw, 56px);
-      border-bottom: 2px solid rgba(30, 29, 26, 0.35);
-      margin-bottom: clamp(34px, 5vw, 58px);
-    }
-
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      text-decoration: none;
-      color: var(--on-dark);
-    }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      display: block;
-      border-radius: 10px;
-      border: 2px solid var(--ink);
-      background: var(--paper-light);
-      padding: 2px;
-      box-shadow: 2px 2px 0 var(--ink);
-    }
-
-    .brand-label {
-      font-family: var(--font-work);
-      font-size: 20px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      line-height: 1;
-    }
-
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-links a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 40px;
-      padding: 6px 14px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--on-dark);
-      border-radius: 10px;
-      border: 2px solid transparent;
-      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
-    }
-
-    .nav-links a:hover {
-      background-color: var(--ink);
-      border-color: var(--ink);
-      color: var(--paper-bright);
-    }
-
-    /* Giant Type Darkroom Scan-Line Display Title */
-    .mast-title-wrap {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: clamp(14px, 2.2vw, 24px);
-    }
-
-    .giant-title {
-      font-family: var(--font-pixel);
-      font-weight: 400;
-      font-size: clamp(30px, 7.6vw, 108px);
-      line-height: 1.06;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: var(--on-dark);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.14em;
-      user-select: none;
-    }
-
-    .giant-title .line-top {
-      font-variation-settings: "SCAN" 14;
-      color: var(--paper-bright);
-      text-shadow: 4px 4px 0 var(--ink);
-    }
-
-    .giant-title .line-bot {
-      font-variation-settings: "SCAN" -14;
-      color: var(--paper);
-      text-shadow: 3px 3px 0 var(--ink);
-    }
-
-    .mast-tagline {
-      font-family: var(--font-body);
-      font-size: clamp(17px, 2.3vw, 22px);
-      font-weight: 600;
-      color: var(--paper-bright);
-      max-width: 36ch;
-      letter-spacing: -0.01em;
-    }
-
-    .mast-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 8px;
-    }
-
-    /* ==========================================================================
-       BAND 1: DARK INDEX + HERO OBJECT CANVAS (WARM INK #1E1D1A)
-       ========================================================================== */
-    .dark-grid {
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      gap: clamp(32px, 5vw, 64px);
-      align-items: center;
-    }
-
-    .manifesto {
-      font-family: var(--font-body);
-      font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.6;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--paper);
-      max-width: 44ch;
-      margin-bottom: 34px;
-    }
-
-    /* Iconic Type Darkroom big arrow list links (dim when inactive) */
-    .arrow-index {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .arrow-index a {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      font-family: var(--font-work);
-      font-size: clamp(26px, 3.6vw, 44px);
-      line-height: 1.08;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--paper);
-      opacity: 0.44;
-      padding: 4px 0;
-      transition: opacity var(--ease), transform var(--ease), color var(--ease);
-    }
-
-    .arrow-index a .arr {
-      display: inline-block;
-      transition: transform var(--ease);
-    }
-
-    .arrow-index a:hover,
-    .arrow-index a:focus-visible {
-      opacity: 1;
-      color: var(--paper-bright);
-      transform: translateX(6px);
-    }
-
-    .arrow-index a:hover .arr {
-      color: var(--red);
-      transform: translateX(6px);
-    }
-
-    /* First link slightly brighter as natural focal point */
-    .arrow-index li:first-child a {
-      opacity: 0.88;
-      color: var(--paper-bright);
-    }
-
-    .arrow-index li:first-child a .arr {
-      color: var(--red);
-    }
-
-    /* Large Dark Hero Object Panel (Type Darkroom dark canvas + notches) */
-    .hero-canvas {
-      position: relative;
-      background-color: #12110F;
-      border: 3px solid var(--paper-dark);
-      border-radius: 18px;
-      padding: clamp(20px, 3vw, 32px);
-      box-shadow: 8px 8px 0 var(--red);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* Archival registration notches along right inner edge (Type Darkroom detail) */
-    .canvas-notches {
-      position: absolute;
-      top: 26px;
-      right: 12px;
-      bottom: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-
-    .canvas-notch {
-      width: 14px;
-      height: 6px;
-      background: var(--red);
-    }
-
-    .canvas-notch-dbl {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .canvas-notch-dbl span {
-      display: block;
-      width: 14px;
-      height: 2.5px;
-      background: var(--paper);
-    }
-
-    .canvas-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--paper);
-      padding-right: 22px;
-    }
-
-    .canvas-live {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--paper-bright);
-    }
-
-    .canvas-live::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--sage);
-      border: 1.5px solid var(--paper-bright);
-    }
-
-    .hero-shots {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-      align-items: end;
-      padding-right: 16px;
-    }
-
-    .shot-frame {
-      background: var(--ink);
-      border: 2px solid rgba(220, 201, 169, 0.35);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .shot-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .shot-desktop img {
-      aspect-ratio: 9 / 15.2;
-      object-fit: cover;
-      object-position: center top;
-    }
-
-    .shot-phone img {
-      aspect-ratio: 9 / 16;
-      object-fit: cover;
-      object-position: left top;
-    }
-
-    .shot-cap {
-      padding: 8px 10px;
-      background: var(--ink-raised);
-      border-top: 1.5px solid rgba(220, 201, 169, 0.25);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--paper);
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .shot-cap span:last-child {
-      color: var(--paper-dark);
-    }
-
-    /* ==========================================================================
-       BAND 2: PRODUCTS (#products — BRICK RED BAND)
-       ========================================================================== */
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 26px;
-      align-items: stretch;
-    }
-
-    .product-plate {
-      border: 3px solid var(--ink);
-      border-radius: 20px;
-      box-shadow: var(--shadow-lg);
-      padding: clamp(20px, 3vw, 28px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .plate-cream {
-      background-color: var(--paper);
-      color: var(--ink);
-    }
-
-    .plate-ink {
-      background-color: var(--ink);
-      color: var(--on-dark);
-    }
-
-    .plate-top {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .app-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      border: 2.5px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      flex-shrink: 0;
-      display: block;
-      background: var(--paper-light);
-    }
-
-    .plate-ink .app-icon {
-      border-color: var(--paper);
-      box-shadow: 3px 3px 0 #000000;
-    }
-
-    .plate-tag {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 2px 8px;
-      border-radius: 6px;
-      border: 1.5px solid var(--ink);
-      background: var(--paper-bright);
-      color: var(--ink);
-      margin-bottom: 5px;
-    }
-
-    .plate-ink .plate-tag {
-      background: var(--red);
-      color: var(--on-dark);
-      border-color: var(--paper);
-    }
-
-    .plate-name {
-      font-family: var(--font-work);
-      font-size: clamp(26px, 3vw, 34px);
-      line-height: 1;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    .plate-lead {
-      font-size: 15px;
-      line-height: 1.55;
-      color: var(--ink-soft);
-    }
-
-    .plate-ink .plate-lead {
-      color: var(--paper);
-    }
-
-    .plate-preview {
-      background: #12110F;
-      border: 2.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      max-height: 350px;
-      overflow: hidden;
-    }
-
-    .plate-ink .plate-preview {
-      border-color: rgba(220, 201, 169, 0.35);
-    }
-
-    .plate-preview img {
-      max-height: 320px;
-      width: auto;
-      max-width: 100%;
-      border-radius: 10px;
-      display: block;
-      object-fit: cover;
-      object-position: left top;
-    }
-
-    .modes-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .mode-pill {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 2px solid var(--ink);
-      background: var(--paper-bright);
-      color: var(--ink);
-      box-shadow: 2px 2px 0 var(--ink);
-    }
-
-    .spec-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      padding-top: 14px;
-      border-top: 2px dashed rgba(30, 29, 26, 0.28);
-      font-size: 14.5px;
-    }
-
-    .plate-ink .spec-list {
-      border-top-color: rgba(220, 201, 169, 0.28);
-    }
-
-    .spec-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .spec-list li::before {
-      content: "→";
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--red-dark);
-      flex-shrink: 0;
-    }
-
-    .plate-ink .spec-list li::before {
-      color: var(--paper);
-    }
-
-    .plate-cta {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .plate-cta .btn {
-      width: 100%;
-    }
-
-    /* ==========================================================================
-       BAND 3: HOW IT WORKS (#how-it-works — WARM CREAM BAND)
-       ========================================================================== */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .step-card {
-      background: var(--paper-bright);
-      border: 3px solid var(--ink);
-      border-radius: 18px;
-      box-shadow: var(--shadow-md);
-      padding: 24px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .step-num {
-      font-family: var(--font-pixel);
-      font-size: 32px;
-      line-height: 1;
-      color: var(--red);
-      font-variation-settings: "SCAN" 8;
-    }
-
-    .step-title {
-      font-family: var(--font-work);
-      font-size: 24px;
-      line-height: 1.05;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-
-    .step-copy {
-      font-size: 14.5px;
-      color: var(--ink-soft);
-      line-height: 1.55;
-    }
-
-    .step-copy strong {
-      color: var(--ink);
-    }
-
-    /* ==========================================================================
-       BAND 4: DOWNLOAD (#download — WARM INK BAND)
-       ========================================================================== */
-    .dl-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-
-    .dl-card {
-      background: var(--ink-raised);
-      border: 2.5px solid var(--paper);
-      border-radius: 18px;
-      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.7);
-      padding: 22px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .dl-card-primary {
-      background: var(--paper);
-      color: var(--ink);
-      border-color: var(--paper-bright);
-      box-shadow: 5px 5px 0 var(--red);
-    }
-
-    .dl-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .dl-os {
-      font-family: var(--font-work);
-      font-size: 26px;
-      line-height: 1;
-      text-transform: uppercase;
-    }
-
-    .dl-pill {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1.5px solid currentColor;
-      opacity: 0.85;
-    }
-
-    .dl-desc {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--paper);
-    }
-
-    .dl-card-primary .dl-desc {
-      color: var(--ink-soft);
-    }
-
-    .dl-how {
-      margin-top: 10px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: var(--paper-bright);
-      background: var(--ink);
-      border: 1.5px solid rgba(220, 201, 169, 0.35);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .dl-card .btn {
-      width: 100%;
-    }
-
-    .dl-card-primary .btn {
-      border-color: var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-    }
-
-    .smartscreen-note {
-      margin-top: 22px;
-      background: var(--ink-raised);
-      border: 2px dashed rgba(220, 201, 169, 0.45);
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      color: var(--paper);
-    }
-
-    .smartscreen-badge {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--red);
-      color: var(--on-dark);
-      border: 1.5px solid var(--paper);
-      flex-shrink: 0;
-    }
-
-    .smartscreen-note strong {
-      color: var(--paper-bright);
-    }
-
-    /* ==========================================================================
-       BAND 5: FAQ (#faq — BRICK RED BAND, REQUIRED .faq-item MARKUP)
-       ========================================================================== */
-    .faq-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-width: 860px;
-    }
-
-    .faq-item {
-      background: var(--paper-bright);
-      color: var(--ink);
-      border: 3px solid var(--ink);
-      border-radius: 16px;
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-      transition: transform var(--ease);
-    }
-
-    .faq-q {
-      width: 100%;
-      min-height: 58px;
-      padding: 15px 18px;
-      background: transparent;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      text-align: left;
-      font-family: var(--font-body);
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .faq-q:hover {
-      background: var(--paper-light);
-    }
-
-    .faq-toggle-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 2px solid var(--ink);
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 18px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: background-color var(--ease), color var(--ease);
-    }
-
-    .faq-item.open .faq-toggle-icon {
-      background: var(--sage);
-      color: var(--on-dark);
-    }
-
-    .faq-a {
-      display: none;
-      padding: 13px 18px 18px;
-      border-top: 2px dashed rgba(30, 29, 26, 0.25);
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--ink-soft);
-    }
-
-    .faq-a strong {
-      color: var(--ink);
-    }
-
-    .faq-item.open .faq-a {
-      display: block;
-    }
-
-    /* ==========================================================================
-       BAND 6: TINY ARCHIVAL FOOTER CREDITS (WARM INK)
-       ========================================================================== */
-    .site-footer {
-      background-color: var(--ink);
-      color: var(--paper);
-      border-top: 3px solid var(--paper-dark);
-      padding: 36px clamp(20px, 6vw, 84px) 44px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .footer-brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      border: 2px solid var(--paper);
-      background: var(--paper-light);
-      padding: 2px;
-      display: block;
-    }
-
-    .footer-wordmark {
-      font-family: var(--font-pixel);
-      font-size: 14px;
-      letter-spacing: 0.04em;
-      color: var(--paper-bright);
-      margin-bottom: 4px;
-    }
-
-    .footer-family {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--paper-dark);
-    }
-
-    .footer-credits {
-      text-align: right;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      line-height: 1.6;
-      color: var(--paper-dark);
-    }
-
-    .footer-credits strong {
-      color: var(--paper-bright);
-      font-weight: 600;
-    }
-
-    /* ==========================================================================
-       RESPONSIVE BREAKPOINTS (TABLET & 390px PHONE)
-       ========================================================================== */
-    @media (max-width: 1024px) {
-      .dark-grid {
-        grid-template-columns: 1fr;
-      }
-      .dl-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 820px) {
-      .products-grid {
-        grid-template-columns: 1fr;
-      }
-      .steps-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* phones: the app screenshots appear in Products right below, so skip the preview box in the dark band */
-    @media (max-width: 767px) {
-      .hero-canvas {
-        display: none;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .band {
-        padding: 36px 18px;
-      }
-      .site-nav-bar {
-        justify-content: center;
-        text-align: center;
-      }
-      .nav-links {
-        justify-content: center;
-      }
-      .mast-actions {
-        width: 100%;
-        flex-direction: column;
-      }
-      .mast-actions .btn {
-        width: 100%;
-      }
-      .hero-shots {
-        grid-template-columns: 1fr;
-        padding-right: 0;
-      }
-      .canvas-notches {
-        display: none;
-      }
-      .dl-grid {
-        grid-template-columns: 1fr;
-      }
-      .footer-credits {
-        text-align: left;
-      }
-    }
-  
-    /* ===== Motion (smooth, gentle; off for people who ask for reduced motion) ===== */
-    html { scroll-behavior: smooth; }
-    :root { --ease-out: cubic-bezier(.16, .84, .3, 1); }
-    .btn, .arrow-index a, .faq-q, .dl-card, .step-card { transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out), opacity .25s ease, color .25s ease, background-color .25s ease; }
+      --paper: #F4ECDC; --sand: #DCC9A9; --ink: #1E1D1A; --brick: #B83A2D; --brick-h: #CC4537; --brick-a: #992E23;
+      --dsage: #4E6851; --dsage-h: #5D7B61; --dsage-a: #3B513E; --sage: #7A9E7A; --ochre: #D69B1E;
+      --text2: #524E46; --subtle: #B9A88C; --byp: #E5D8C0; --byp-ink: #7A7366;
+      --disp: "Oswald", "Arial Narrow", sans-serif; --ui: "Space Grotesk", system-ui, sans-serif;
+      --ease: cubic-bezier(.22,1,.36,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    body { font-family: var(--ui); font-weight: 500; font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    strong, b { font-weight: 700; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .container > *, [class*="grid"] > * { min-width: 0; }
+    .disp { font-family: var(--disp); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .kicker { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brick); margin-bottom: 10px; }
+    .kicker::before { content: ""; width: 10px; height: 10px; background: var(--brick); }
+    h2.sec { font-family: var(--disp); font-size: 46px; line-height: 1.02; letter-spacing: .05em; text-transform: uppercase; }
+    .lead { color: var(--text2); max-width: 60ch; margin-top: 8px; }
+    .fine { font-size: 12px; line-height: 1.45; color: var(--text2); }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* stamps & pills */
+    .stamp { display: inline-block; font-family: var(--ui); font-weight: 700; font-size: 10.5px; line-height: 1.15; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--brick); border: 2px solid var(--brick); outline: 1px solid var(--brick); outline-offset: 2px; padding: 4px 8px; border-radius: 2px; text-align: center; transform: rotate(-5deg); background: transparent; white-space: nowrap; }
+    .stamp.ink { color: var(--ink); border-color: var(--ink); outline-color: var(--ink); }
+    .stamp.sage { color: var(--dsage); border-color: var(--dsage); outline-color: var(--dsage); }
+    .stamp.r { transform: rotate(4deg); }
+    .pill { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 2px; line-height: 1.2; white-space: nowrap; }
+    .pill.brick { background: var(--brick); color: var(--paper); }
+    .pill.ink { background: var(--ink); color: var(--paper); }
+    .pill.sage { background: var(--dsage); color: var(--paper); }
+    .pill.ochre { background: var(--ochre); color: var(--ink); }
+    .pill.line { border: 1.5px solid var(--ink); }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 32px; }
+
+    /* buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--disp); font-weight: 700; font-size: 15px; letter-spacing: .07em; text-transform: uppercase; text-decoration: none; line-height: 1;
+      border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+      transition: transform 140ms var(--ease), box-shadow 140ms ease, background-color 140ms ease; }
+    .btn:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); background: #FFFBF2; }
+    .btn:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); background: var(--sand); }
+    .btn:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
+    .btn.brick { background: var(--brick); color: var(--paper); } .btn.brick:hover { background: var(--brick-h); } .btn.brick:active { background: var(--brick-a); }
+    .btn.sage { background: var(--dsage); color: var(--paper); } .btn.sage:hover { background: var(--dsage-h); } .btn.sage:active { background: var(--dsage-a); }
+    .btn.brick:focus-visible, .btn.sage:focus-visible { outline-color: var(--ochre); }
+    .btn[disabled], .btn.sealed { background: repeating-linear-gradient(-45deg, var(--byp) 0 8px, #D9CBB2 8px 16px); border: 2px dashed var(--byp-ink); color: var(--byp-ink); box-shadow: none; cursor: not-allowed; transform: none; width: 100%; min-height: 52px; font-size: 16px; }
+
+    /* ticker */
+    .ticker { display: flex; align-items: stretch; height: 36px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; overflow: hidden; }
+    .ticker .tag { flex: 0 0 auto; display: flex; align-items: center; padding: 0 14px; background: var(--brick); }
+    .ticker .tag.sage { background: var(--dsage); }
+    .ticker-viewport { flex: 1; overflow: hidden; display: flex; align-items: center; }
+    .ticker-track { display: flex; width: max-content; animation: tick 34s linear infinite; font-variant-numeric: tabular-nums; }
+    .ticker-track span { white-space: nowrap; padding: 0 18px; display: inline-flex; align-items: center; gap: 18px; }
+    .ticker-track span::before { content: ""; width: 7px; height: 7px; background: var(--ochre); transform: rotate(45deg); }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    @keyframes tick { to { transform: translateX(-50%); } }
+
+    /* header */
+    .site-head { position: sticky; top: 0; z-index: 40; background: var(--ink); color: var(--paper); border-bottom: 3px solid var(--brick); }
+    .head-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 68px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-tile { width: 44px; height: 44px; background: var(--paper); border: 2px solid var(--paper); border-radius: 4px; padding: 6px; flex: 0 0 auto; }
+    .logo-tile img { width: 32px; height: 32px; }
+    .brand-name { font-family: var(--disp); font-size: 22px; letter-spacing: .07em; line-height: 1; }
+    .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--sand); margin-top: 4px; }
+    .nav { display: flex; gap: 4px; }
+    .nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-family: var(--disp); font-size: 14px; letter-spacing: .07em; text-decoration: none; border-radius: 4px; border: 2px solid transparent; }
+    .nav a:hover { border-color: var(--paper); }
+    .nav a:focus-visible { outline: 3px solid var(--ochre); }
+    .link-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; border: 1.5px solid var(--sage); color: var(--paper); background: var(--dsage); padding: 6px 10px; border-radius: 2px; }
+    .link-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9FD49F; animation: blink 2.4s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .35; } }
+
+    /* hero */
+    .hero { position: relative; padding: 48px 0 56px; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; top: 0; right: 0; width: 420px; height: 420px; background: url("assets/stamps/constructivist-rays-corner.svg") top right / contain no-repeat; opacity: .16; pointer-events: none; }
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1.06fr .94fr; gap: 44px; align-items: start; }
+    .status-strip { display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--ink); background: var(--sand); padding: 4px 8px 4px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: 2px 2px 0 var(--ink); }
+    .title-stage { position: relative; display: inline-block; padding-right: 48px; margin: 22px 0 34px; cursor: pointer; outline: none; }
+    .title-stage:focus-visible h1 { outline: 3px solid var(--brick); outline-offset: 6px; }
+    .hero h1 { font-family: var(--disp); font-size: 86px; line-height: .94; letter-spacing: .04em; text-transform: uppercase; }
+    .hero h1 span { display: block; }
+    .splash-line { position: absolute; right: -12px; bottom: 8px; background: var(--ochre); color: var(--ink); font-weight: 700; font-size: 13px; line-height: 1.1; letter-spacing: .05em; text-transform: uppercase; border: 2px solid var(--ink); border-radius: 3px; padding: 6px 13px; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; transform: rotate(-15deg); transform-origin: center; animation: splash .6s ease-in-out infinite alternate; pointer-events: none; }
+    @keyframes splash { from { transform: rotate(-15deg) scale(1); } to { transform: rotate(-15deg) scale(1.06); } }
+    .sub-decree { font-family: var(--disp); font-size: 24px; line-height: 1.15; letter-spacing: .05em; text-transform: uppercase; color: var(--brick); max-width: 26ch; }
+    .hero-plain { font-size: 17px; margin-top: 12px; max-width: 46ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 26px 0 12px; }
+    .hero .fine { max-width: 60ch; }
+    .directive { position: relative; margin-top: 26px; background: var(--paper); border: 2px solid var(--ink); border-left: 8px solid var(--brick); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 16px 18px; max-width: 560px; }
+    .directive-head { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+    .directive .stamp { position: absolute; top: -12px; right: 14px; background: var(--paper); }
+    .directive q { display: block; font-family: var(--disp); font-size: 19px; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; quotes: "“" "”"; }
+    .directive p { font-size: 13.5px; color: var(--text2); margin-top: 8px; }
+
+    .showcase { background: var(--ink); color: var(--paper); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--brick); padding: 14px; }
+    .show-bar { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sand); margin-bottom: 12px; }
+    .show-bar b { color: var(--paper); display: inline-flex; align-items: center; gap: 8px; }
+    .show-bar b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sage); }
+    .shots { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; align-items: end; }
+    .frame { border: 2px solid var(--sand); border-radius: 4px; overflow: hidden; background: #12110F; }
+    .frame img { width: 100%; height: auto; }
+    .frame figcaption { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--paper); color: var(--ink); border-top: 2px solid var(--sand); }
+    .frame figcaption span:last-child { color: var(--text2); }
+    .teaser { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 2px dashed rgba(220,201,169,.35); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .teaser > span { display: inline-flex; align-items: center; gap: 8px; }
+    .counter { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; }
+    .counter-num { font-family: var(--disp); font-size: 34px; line-height: 1; color: var(--brick); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+    .counter small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text2); margin-top: 4px; }
+    .counter-right { text-align: right; font-family: var(--disp); font-size: 15px; letter-spacing: .06em; }
+    .counter-right .pill { margin-top: 6px; }
+
+    /* poster interludes */
+    .interlude { background: var(--sand); padding: 44px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+    .poster-card { position: relative; display: grid; grid-template-columns: 150px 1fr auto; gap: 28px; align-items: center; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--ink); padding: 18px 22px; overflow: hidden; }
+    .poster-card::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 180px; background: repeating-linear-gradient(-45deg, rgba(184,58,45,.12) 0 10px, transparent 10px 22px); pointer-events: none; }
+    .poster-card img { width: 150px; height: 150px; object-fit: cover; border: 2px solid var(--ink); border-radius: 4px; }
+    .poster-card h2 { font-family: var(--disp); font-size: 32px; line-height: 1.04; letter-spacing: .04em; text-transform: uppercase; }
+    .poster-card p { color: var(--text2); max-width: 64ch; margin-top: 8px; font-size: 14px; }
+    .poster-stamps { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-right: 6px; }
+
+    /* products */
+    .band { padding: 64px 0; }
+    .band.sand { background: var(--sand); }
+    .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .prod { position: relative; display: flex; flex-direction: column; gap: 14px; background: var(--paper); border: 2px solid var(--ink); border-left: 8px solid var(--brick); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 22px; }
+    .prod.l7 { border-left-color: var(--dsage); }
+    .prod-top { display: flex; align-items: center; gap: 14px; }
+    .app-icon { width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 var(--ink); flex: 0 0 auto; }
+    .prod-tags { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--text2); text-transform: uppercase; }
+    .prod h3 { font-family: var(--disp); font-size: 32px; line-height: 1; letter-spacing: .05em; text-transform: uppercase; margin-top: 4px; }
+    .prod > .stamp, .a3-head .stamp { position: absolute; top: 18px; right: 18px; }
+    .decree { font-family: var(--disp); font-size: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--brick); line-height: 1.2; }
+    .prod.l7 .decree { color: var(--dsage); }
+    .screen-well { background: var(--ink); border: 2px solid var(--ink); border-radius: 4px; padding: 14px; display: flex; justify-content: center; gap: 12px; }
+    .screen-well img { max-height: 300px; width: auto; border-radius: 3px; border: 1.5px solid var(--sand); }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--sand); border: 2px solid var(--ink); border-radius: 3px; padding: 6px 8px; box-shadow: 2px 2px 0 var(--ink); }
+    .mode img { width: 18px; height: 18px; }
+    .specs { list-style: none; display: grid; gap: 8px; padding-top: 12px; border-top: 2px dashed var(--subtle); font-size: 13.5px; }
+    .specs li { position: relative; padding-left: 16px; }
+    .specs li::before { content: ""; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; background: var(--brick); }
+    .prod.l7 .specs li::before { background: var(--dsage); }
+    .prod-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: auto; padding-top: 6px; }
+    .prod-cta.one { grid-template-columns: 1fr; }
+
+    .a3 { position: relative; margin-top: 34px; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+    .a3::before { content: ""; display: block; height: 10px; background: repeating-linear-gradient(-45deg, var(--ochre) 0 12px, var(--ink) 12px 24px); border-bottom: 2px solid var(--ink); }
+    .a3-head { position: relative; display: flex; align-items: center; gap: 16px; background: var(--sand); border-bottom: 2px solid var(--ink); padding: 20px 26px; min-height: 110px; }
+    .a3-head h3 { font-family: var(--disp); font-size: 36px; line-height: 1; letter-spacing: .05em; margin-top: 6px; }
+    .a3-head .stamp { position: static; margin-left: auto; margin-right: 120px; }
+    .seal { position: absolute; right: 22px; top: 50%; width: 104px; height: 104px; transform: translateY(-50%) rotate(-10deg); background: url("assets/stamps/wax-seal-scalloped.svg") center / contain no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--paper); }
+    .seal b { font-family: var(--disp); font-size: 14px; line-height: 1; letter-spacing: .06em; }
+    .seal small { font-size: 7.5px; font-weight: 700; letter-spacing: .1em; color: var(--ochre); margin-top: 3px; }
+    .a3-body { display: grid; grid-template-columns: .96fr 1.04fr; gap: 32px; padding: 26px; }
+    .a3-intro { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; }
+    .a3-intro img { width: 96px; height: 96px; object-fit: cover; border: 2px solid var(--ink); border-radius: 4px; }
+    .a3-intro .decree { font-size: 16px; }
+    .big-decree { font-family: var(--disp); font-size: 30px; line-height: 1.06; letter-spacing: .04em; text-transform: uppercase; margin-top: 6px; }
+    .a3-plain { margin: 16px 0; font-size: 15px; }
+    .callout { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 3px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .callout em { font-style: normal; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--sand); }
+    .bridge { margin: 18px 0; background: var(--sand); border: 2px solid var(--ink); border-left: 8px solid var(--dsage); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; }
+    .bridge-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--disp); font-size: 15px; letter-spacing: .06em; margin-bottom: 10px; }
+    .bridge-head span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+    .bridge-head img { width: 18px; height: 18px; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .node { font-family: var(--disp); font-size: 13px; letter-spacing: .06em; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; padding: 6px 10px; }
+    .node.mid { background: var(--dsage); color: var(--paper); }
+    .flow .arr { color: var(--brick); font-weight: 700; }
+    .bridge p { font-size: 13.5px; }
+    .a3 .fine { margin-top: 12px; }
+    .rack { background: var(--ink); border: 2px solid var(--ink); border-radius: 4px; padding: 12px; }
+    .rack-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--paper); margin-bottom: 10px; }
+    .rack img { width: 100%; border: 1.5px solid var(--sand); border-radius: 3px; }
+    .mod-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 20px 0 10px; }
+    .mod-head h4 { font-family: var(--disp); font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+    .mod-head span { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--text2); text-transform: uppercase; }
+    .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .mod { background: var(--paper); border: 2px solid var(--ink); border-left: 6px solid var(--fx); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); padding: 8px 10px; }
+    .mod-name { display: flex; align-items: center; gap: 7px; font-family: var(--disp); font-size: 14px; letter-spacing: .05em; }
+    .mod-name i { font-style: normal; font-family: var(--ui); font-size: 10.5px; background: var(--fx); color: var(--code, var(--paper)); padding: 1px 5px; border-radius: 2px; letter-spacing: .04em; }
+    .mod-role { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text2); text-transform: uppercase; margin: 2px 0 6px; }
+    .mod-tag { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--tint); padding: 3px 6px; border-radius: 2px; }
+
+    /* steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .step { background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .step-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .step-num { font-family: var(--disp); font-size: 44px; line-height: .9; color: var(--brick); font-variant-numeric: tabular-nums; }
+    .step h3 { font-family: var(--disp); font-size: 24px; line-height: 1.06; letter-spacing: .05em; text-transform: uppercase; }
+    .step p { font-size: 14px; color: var(--text2); }
+    .step p b { color: var(--ink); }
+    .effort { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 12px 16px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+    /* download */
+    .dl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .dl { display: flex; flex-direction: column; gap: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 18px; }
+    .dl.primary { background: var(--sand); border-width: 3px; box-shadow: 5px 5px 0 var(--brick); }
+    .dl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .dl-head h3 { display: flex; align-items: center; gap: 8px; font-family: var(--disp); font-size: 26px; letter-spacing: .05em; line-height: 1; }
+    .dl-head img { width: 22px; height: 22px; }
+    .dl p { font-size: 13.5px; color: var(--text2); }
+    .how { background: var(--ink); color: var(--paper); border-radius: 3px; padding: 7px 10px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+    .dl .btn { margin-top: auto; width: 100%; font-size: 14.5px; }
+    .micro { font-size: 11px; color: var(--text2); text-align: center; }
+    .notice { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin-top: 18px; background: var(--sand); border: 2px solid var(--ink); border-left: 8px solid var(--brick); border-radius: 6px; padding: 14px 16px; font-size: 13.5px; }
+    .notice.mac { border-left-color: var(--dsage); }
+    .notice strong.lbl { color: var(--brick); text-transform: uppercase; letter-spacing: .04em; }
+    #download > .container > .fine { margin-top: 16px; }
+
+    /* faq */
+    .faq-grid { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start; }
+    .faq-list { display: grid; gap: 12px; }
+    .faq-item { background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; }
+    .faq-q { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; background: none; border: 0; text-align: left; cursor: pointer; font-family: var(--disp); font-weight: 700; font-size: 20px; line-height: 1.15; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
+    .faq-q:hover { background: #FFFBF2; }
+    .faq-q:focus-visible { outline: 3px solid var(--brick); outline-offset: -3px; }
+    .faq-toggle-icon { flex: 0 0 auto; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 3px; background: var(--sand); font-family: var(--ui); font-size: 18px; box-shadow: 2px 2px 0 var(--ink); }
+    .faq-item.open .faq-toggle-icon { background: var(--dsage); color: var(--paper); }
+    .faq-a { display: none; padding: 12px 16px 16px; border-top: 2px dashed var(--subtle); font-size: 14.5px; color: var(--text2); }
+    .faq-a .dec { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--brick); margin-bottom: 6px; text-transform: uppercase; }
+    .faq-a b { color: var(--ink); }
+    .faq-item.open .faq-a { display: block; }
+    .desk { position: sticky; top: 90px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+    .desk-bar { display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: var(--paper); padding: 8px 12px; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+    .desk img { width: 100%; aspect-ratio: 1; object-fit: cover; border-bottom: 2px solid var(--ink); }
+    .desk-body { padding: 14px 16px 18px; }
+    .desk q { display: block; font-family: var(--disp); font-size: 17px; line-height: 1.15; letter-spacing: .04em; text-transform: uppercase; quotes: "“" "”"; }
+    .desk p { font-size: 13px; color: var(--text2); margin: 8px 0 14px; }
+
+    /* footer */
+    .site-foot { background: var(--ink); color: var(--paper); border-top: 4px solid var(--brick); padding: 40px 0 28px; }
+    .foot-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+    .foot-family { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--sand); margin-top: 4px; }
+    .credits { text-align: right; font-size: 12px; color: var(--sand); }
+    .credits b { color: var(--paper); }
+    .colophon { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 26px; padding-top: 16px; border-top: 1.5px solid rgba(220,201,169,.25); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--sand); }
+
+    /* reveal */
     @media (prefers-reduced-motion: no-preference) {
-      .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+      .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0ms); }
       .js .reveal.in { opacity: 1; transform: none; }
+      .faq-item.open .faq-a { animation: unfold .35s var(--ease) both; }
+      @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .splash-line { animation: none; transform: rotate(-15deg); }
+      .ticker-track { animation: none; }
+      .link-badge::before { animation: none; }
+      .btn, .btn:hover, .btn:active { transition: none; }
+    }
 
-      /* the giant title prints itself line by line, like a scan-line printer */
-      .giant-title .line-top, .giant-title .line-bot { display: block; animation: gs-print 1.1s steps(14, end) both; }
-      .giant-title .line-bot { animation-delay: .35s; }
-      .mast-tagline { animation: gs-rise .8s var(--ease-out) .9s both; }
-      .mast-actions { animation: gs-rise .8s var(--ease-out) 1.05s both; }
-      @keyframes gs-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-      @keyframes gs-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-
-      /* arrow links slide, the app shots float a little */
-      .arrow-index a .arr { display: inline-block; transition: transform .3s var(--ease-out); }
-      .arrow-index a:hover .arr, .arrow-index a:focus-visible .arr { transform: translateX(10px); }
-      .arrow-index a:hover { transform: translateX(4px); }
-      .shot-desktop img { animation: gs-float 7s ease-in-out infinite alternate; }
-      .shot-phone img { animation: gs-float 6s ease-in-out -2s infinite alternate; }
-      @keyframes gs-float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-
-      /* cards lift on hover and press down into their shadow */
-      .dl-card:hover, .step-card:hover { transform: translate(-2px, -3px); }
-      .btn:active { transform: translate(3px, 3px); }
-
-      /* FAQ answers unfold */
-      .faq-item.open .faq-a { animation: gs-unfold .4s var(--ease-out) both; }
-      @keyframes gs-unfold { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-
-      /* print registration blocks drift slowly with the scroll (set by JS) */
-      .js .band { --par: 0px; }
-    }  </style>
+    /* tablet */
+    @media (max-width: 960px) {
+      .hero-grid, .prod-grid, .a3-body, .steps, .faq-grid { grid-template-columns: 1fr; }
+      .poster-card { grid-template-columns: 120px 1fr; }
+      .poster-card img { width: 120px; height: 120px; }
+      .poster-stamps { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; padding: 4px 0 0; }
+      .dl-grid { grid-template-columns: repeat(2, 1fr); }
+      .link-badge { display: none; }
+      .desk { position: static; }
+      .a3-head .stamp { display: none; }
+    }
+    /* phone */
+    @media (max-width: 520px) {
+      html { scroll-padding-top: 130px; }
+      .container { padding: 0 14px; }
+      .title-stage { margin-bottom: 18px; }
+      .head-row { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 0 6px; }
+      .brand-name { font-size: 20px; }
+      .nav { justify-content: space-between; }
+      .nav a { padding: 0 8px; font-size: 13px; }
+      .hero { padding: 30px 0 40px; }
+      .hero h1 { font-size: 50px; }
+      .title-stage { padding-right: 0; display: block; }
+      .title-stage { padding-bottom: 52px; }
+      .splash-line { right: 8px; bottom: 10px; font-size: 11px; max-width: calc(100% - 24px); white-space: normal; text-align: center; transform: rotate(-7deg); animation-name: splash-m; }
+      @keyframes splash-m { from { transform: rotate(-7deg) scale(1); } to { transform: rotate(-7deg) scale(1.06); } }
+      .sub-decree { font-size: 19px; }
+      .hero-plain { font-size: 15px; }
+      .cta-row .btn { width: 100%; }
+      .shots { grid-template-columns: 1fr 1fr; }
+      .counter { flex-direction: column; align-items: flex-start; }
+      .counter-right { text-align: left; }
+      h2.sec { font-size: 32px; }
+      .sec-head { flex-direction: column; align-items: flex-start; }
+      .band { padding: 44px 0; }
+      .poster-card { grid-template-columns: 1fr; padding: 16px; }
+      .poster-card img { width: 100%; height: 200px; }
+      .poster-card h2 { font-size: 23px; }
+      .prod { padding: 16px; }
+      .prod > .stamp { display: none; }
+      .prod h3 { font-size: 25px; }
+      .modes { grid-template-columns: 1fr 1fr; }
+      .prod-cta { grid-template-columns: 1fr; }
+      .screen-well img { max-height: 240px; }
+      .a3-head { padding: 16px; flex-wrap: wrap; padding-right: 110px; }
+      .a3-head h3 { font-size: 26px; }
+      .seal { width: 86px; height: 86px; right: 12px; }
+      .seal b { font-size: 12px; }
+      .a3-body { padding: 16px; }
+      .a3-intro { grid-template-columns: 1fr; }
+      .big-decree { font-size: 22px; }
+      .mods { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .notice { grid-template-columns: 1fr; }
+      .faq-q { font-size: 16.5px; }
+      .credits { text-align: left; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- ==========================================================================
-       BAND 0: NAV + GIANT SCAN-LINE TITLE HERO (BRICK RED)
-       ========================================================================== -->
-  <header id="top" class="band band-red band-mast">
-    <!-- Print registration blocks in left & right margins -->
-    <span class="reg reg-ink reg-v" style="top: 26px; left: 18px;" aria-hidden="true"></span>
-    <span class="reg reg-ink reg-bar" style="top: 112px; left: 0;" aria-hidden="true"></span>
-    <span class="reg reg-ink reg-v" style="bottom: 24px; left: 18px;" aria-hidden="true"></span>
-    <span class="reg reg-ink reg-tick" style="top: 96px; right: 0;" aria-hidden="true"></span>
+  <!-- top propaganda ticker -->
+  <div class="ticker" aria-label="Propaganda ticker">
+    <span class="tag">DIRECTIVE</span>
+    <div class="ticker-viewport"><div class="ticker-track" aria-hidden="false">
+      <span>CITIZEN, YOUR LAMPS HAVE BEEN SYNCHRONISED FOR YOUR OWN COMFORT</span>
+      <span>ONE BUTTON. ZERO CONFUSION. THIS IS THE ALIEN WAY</span>
+      <span>WE TRAVELLED FOURTEEN GALAXIES TO FIX YOUR MICROPHONE</span>
+      <span>FORM 7-B: NO FORMS REQUIRED</span>
+      <span>STATUS 200: THIS PAGE HAS BEEN IMPROVED</span>
+    </div></div>
+  </div>
 
-    <div class="inner">
-      <nav class="site-nav-bar" aria-label="Primary Navigation">
-        <a href="#top" class="brand-link">
-          <img class="brand-mark" src="img/logo-ground-station-mark.svg" alt="Ground Station mark" />
-          <span class="brand-label">Ground Station</span>
-        </a>
-
-        <div class="nav-links">
-          <a href="#products">Products</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#download">Download</a>
-          <a href="#faq">FAQ</a>
-        </div>
+  <header class="site-head" id="top">
+    <div class="container head-row">
+      <a class="brand" href="#top">
+        <span class="logo-tile"><img src="assets/logo-30a-128.png" alt="COOL ALIEN THING logo" width="32" height="32" /></span>
+        <span><span class="brand-name disp">COOL ALIEN THING</span><span class="brand-sub" style="display:block">MINISTRY OF CLARITY · EARTH SECTOR</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#products">PRODUCTS</a><a href="#how-it-works">HOW IT WORKS</a><a href="#download">DOWNLOAD</a><a href="#faq">FAQ</a>
       </nav>
-
-      <div class="mast-title-wrap">
-        <h1 class="giant-title">
-          <span class="line-top">GROUND</span>
-          <span class="line-bot">STATION</span>
-        </h1>
-        <p class="mast-tagline">Mission control for the light in your room.</p>
-        <div class="mast-actions">
-          <a id="heroDownload" href="downloads/OrbitalStation.exe" class="btn btn-sage">Download for Windows</a>
-          <a href="orbit/" class="btn">Open Light Orbit</a>
-        </div>
-      </div>
+      <span class="link-badge">ORBITAL LINK: OPTIMAL</span>
     </div>
   </header>
 
   <main>
-
-    <!-- ========================================================================
-         BAND 1: ARROW INDEX + DARK HERO SHOWCASE CANVAS (WARM INK)
-         ======================================================================== -->
-    <section class="band band-ink" aria-label="Overview and App Preview">
-      <span class="reg reg-red reg-v" style="top: 32px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-red reg-v" style="bottom: 40px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-cream reg-tick" style="top: 50%; right: 0;" aria-hidden="true"></span>
-
-      <div class="inner dark-grid">
+    <!-- hero -->
+    <section class="hero">
+      <div class="container hero-grid">
         <div>
-          <p class="manifesto">
-            One friendly desktop app runs the Wi-Fi lamps and Razer gear in your room. One pocket remote controls every room from your phone—no cloud, no subscriptions.
-          </p>
+          <span class="status-strip"><span class="pill ink">STATUS 200</span>THIS PAGE HAS BEEN IMPROVED BY OFF-WORLD ENGINEERS</span>
+          <div class="title-stage" id="titleStage" role="button" tabindex="0" aria-label="COOL ALIEN THING — click for a new civic slogan">
+            <h1><span>COOL ALIEN</span><span>THING</span></h1>
+            <span class="splash-line" id="splashLine" aria-live="polite">NOW WITH 30% MORE CLARITY!</span>
+          </div>
+          <p class="sub-decree">ONE BUTTON. ZERO CONFUSION. BETTER LIGHTS AND SOUND FOR EARTH.</p>
+          <p class="hero-plain">Free desktop and phone tools that run every Wi-Fi lamp in your room, sync Razer Chroma gear, and soon upgrade your microphone — no accounts, no cloud servers, and no subscriptions.</p>
+          <div class="cta-row">
+            <a id="heroDownload" class="btn brick" href="downloads/OrbitalStation.exe">DOWNLOAD FOR WINDOWS ↓</a>
+            <a class="btn sage" href="orbit/">OPEN L7 LIGHT ORBIT →</a>
+          </div>
+          <p class="fine">Downloading constitutes voluntary cooperation with good design. <b>Free forever.</b> Form 7-B is waived automatically. Tap the title for a fresh civic slogan.</p>
 
-          <ul class="arrow-index" aria-label="Jump to section">
-            <li><a href="#orbital-station">Orbital Station <span class="arr" aria-hidden="true">→</span></a></li>
-            <li><a href="#light-orbit">Light Orbit <span class="arr" aria-hidden="true">→</span></a></li>
-            <li><a href="#how-it-works">How it works <span class="arr" aria-hidden="true">→</span></a></li>
-            <li><a href="#download">Download <span class="arr" aria-hidden="true">→</span></a></li>
-            <li><a href="#faq">FAQ <span class="arr" aria-hidden="true">→</span></a></li>
-          </ul>
+          <div class="directive">
+            <span class="stamp">APPROVED BY THE<br />MINISTRY OF CLARITY</span>
+            <div class="directive-head"><span class="pill ink" id="directiveNo">DIRECTIVE #042</span>DIRECTIVE OF THE DAY</div>
+            <q id="directiveText">PLEASE REMAIN CALM AND ILLUMINATED AT ALL TIMES.</q>
+            <p>Install O1 on your PC or Mac, turn on free Tailscale, and scan one QR code on your phone to control every room instantly.</p>
+          </div>
         </div>
 
-        <!-- Dark Hero Object Canvas holding both real app screenshots -->
-        <div class="hero-canvas">
-          <div class="canvas-notches" aria-hidden="true">
-            <span class="canvas-notch"></span>
-            <span class="canvas-notch-dbl"><span></span><span></span></span>
+        <div>
+          <div class="showcase">
+            <div class="show-bar"><b>OFFICIAL SUITE DISPATCH · LIVE INTERFACES</b><span>PC · MAC · PHONE</span></div>
+            <div class="shots">
+              <figure class="frame"><img src="assets/preview-o1-main.webp" alt="O1 Orbital Station desktop app: colour readout, brightness and six mode pads" /><figcaption><span>O1 ORBITAL STATION</span><span>DESKTOP</span></figcaption></figure>
+              <figure class="frame"><img src="assets/preview-l7-control.webp" alt="L7 Light Orbit phone remote: room control screen" /><figcaption><span>L7 LIGHT ORBIT</span><span>PHONE</span></figcaption></figure>
+            </div>
+            <div class="teaser"><span><span class="pill brick">A3</span>A3 INFILTRATOR VOICE RACK + VST3</span><span class="pill ochre">COMING SOON</span></div>
           </div>
-
-          <div class="canvas-bar">
-            <span class="canvas-live">Live suite preview</span>
-            <span>PC + Phone</span>
-          </div>
-
-          <div class="hero-shots">
-            <figure class="shot-frame shot-desktop">
-              <img src="img/orbital-station.png" alt="Orbital Station Windows desktop app showing room color, brightness slider, and six mode pads" />
-              <figcaption class="shot-cap">
-                <span>Orbital Station</span>
-                <span>Windows</span>
-              </figcaption>
-            </figure>
-
-            <figure class="shot-frame shot-phone">
-              <img src="img/light-orbit.png" alt="Light Orbit iPhone remote showing My Room and Studio room cards" />
-              <figcaption class="shot-cap">
-                <span>Light Orbit</span>
-                <span>Phone</span>
-              </figcaption>
-            </figure>
+          <div class="counter">
+            <div><div class="counter-num" id="citizens">14,892</div><small>ESTIMATED ACROSS 14 GALAXIES · 0 HUMANS CONFUSED</small></div>
+            <div class="counter-right">CITIZENS COOPERATING<br /><span class="pill sage">CERTIFIED OBVIOUS</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========================================================================
-         BAND 2: PRODUCTS (BRICK RED)
-         ======================================================================== -->
-    <section id="products" class="band band-red">
-      <span class="reg reg-ink reg-sq" style="top: 28px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-ink reg-sq" style="bottom: 66px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-ink reg-bar" style="bottom: 40px; left: 0;" aria-hidden="true"></span>
-      <span class="reg reg-ink reg-v" style="top: 52%; right: 0;" aria-hidden="true"></span>
+    <!-- interlude 1 -->
+    <section class="interlude" aria-label="Public illumination decree">
+      <div class="container">
+        <div class="poster-card">
+          <img src="assets/poster-30j-lamp.webp" alt="Constructivist poster: a calm alien presenting a glowing lamp" loading="lazy" />
+          <div>
+            <div class="kicker">PUBLIC ILLUMINATION DECREE · BULLETIN 01</div>
+            <h2>CITIZEN, YOUR LAMPS HAVE BEEN SYNCHRONISED FOR YOUR OWN COMFORT.</h2>
+            <p>No scattered phone apps, no blinking chaos, no paid subscriptions. Every instrument below is engineered for five-second comprehension and calm daily use.</p>
+          </div>
+          <div class="poster-stamps"><span class="stamp ink">CERTIFIED<br />OBVIOUS</span><span class="stamp r">FORM 7-B:<br />NO FORMS REQUIRED</span></div>
+        </div>
+      </div>
+    </section>
 
-      <div class="inner">
-        <div class="band-kicker">01 / Products</div>
-        <h2 class="band-heading">Two apps, one warm room</h2>
+    <!-- products -->
+    <section class="band" id="products">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="kicker">01 / APPROVED INSTRUMENTS</div>
+            <h2 class="sec">THREE TOOLS, ONE CALM ROOM</h2>
+            <p class="lead">Two lighting apps ready right now, plus our upcoming real-time voice processor that bridges directly into your room lights.</p>
+          </div>
+          <span class="stamp">INSPECTED BY THE<br />MINISTRY OF CLARITY</span>
+        </div>
 
-        <div class="products-grid">
-          <!-- ORBITAL STATION -->
-          <article id="orbital-station" class="product-plate plate-cream">
-            <div style="display: flex; flex-direction: column; gap: 18px;">
-              <div class="plate-top">
-                <img class="app-icon" src="img/icon-orbital-station.svg" alt="Orbital Station icon" />
-                <div>
-                  <span class="plate-tag">Windows &amp; Mac Desktop App</span>
-                  <h3 class="plate-name">Orbital Station</h3>
-                </div>
+        <div class="prod-grid">
+          <article class="prod" id="orbital-station">
+            <span class="stamp ink r">ILLUMINATION<br />BUREAU OK</span>
+            <div class="prod-top">
+              <img class="app-icon" src="assets/icon-o1-128.png" alt="O1 Orbital Station icon" />
+              <div>
+                <div class="prod-tags"><span class="pill brick">O1</span>WINDOWS &amp; MAC DESKTOP APP</div>
+                <h3>ORBITAL STATION</h3>
               </div>
-
-              <p class="plate-lead">
-                Lives on the PC in your room. Runs every Wi-Fi lamp together and keeps your Razer keyboard, mouse, and strips in sync.
-              </p>
-
-              <div class="plate-preview">
-                <img src="img/orbital-station.png" alt="Orbital Station desktop interface" />
-              </div>
-
-              <div class="modes-list" aria-label="Six lighting modes">
-                <span class="mode-pill">01 Color</span>
-                <span class="mode-pill">02 Warm white</span>
-                <span class="mode-pill">03 Playlist</span>
-                <span class="mode-pill">04 Screen sync</span>
-                <span class="mode-pill">05 Sound</span>
-                <span class="mode-pill">06 Studio</span>
-              </div>
-
-              <ul class="spec-list">
-                <li><strong>Many lamps per room:</strong> auto-finds SurpLife &amp; Magic Home lamps on your Wi-Fi and moves them as one.</li>
-                <li><strong>Playlists &amp; weekly plan:</strong> build custom color fades and set repeating daily scenes across the week.</li>
-                <li><strong>Razer Chroma sync:</strong> matches your keyboard, mouse, mousepad, headset, and ChromaLink.</li>
-              </ul>
             </div>
-
-            <div class="plate-cta">
-              <a href="downloads/OrbitalStation.exe" class="btn btn-sage">Download for Windows →</a>
-              <a href="downloads/OrbitalStation-mac.zip" class="btn">Download for Mac →</a>
+            <p class="decree">ALL ROOM LAMPS NOW MARCH IN HARMONIOUS FORMATION.</p>
+            <p>Runs every Wi-Fi lamp in your room (SurpLife / Magic Home) together and syncs your Razer Chroma keyboard, mouse, and strips from one clean desktop panel.</p>
+            <div class="screen-well"><img src="assets/preview-o1-main.webp" alt="O1 Orbital Station main screen" loading="lazy" /></div>
+            <div class="modes" aria-label="Six lighting modes">
+              <span class="mode"><img src="assets/icons/icon-mode-color.svg" alt="" />01 COLOUR</span>
+              <span class="mode"><img src="assets/icons/icon-mode-white.svg" alt="" />02 WHITE</span>
+              <span class="mode"><img src="assets/icons/icon-mode-playlist.svg" alt="" />03 PLAYLIST</span>
+              <span class="mode"><img src="assets/icons/icon-mode-screen.svg" alt="" />04 SCREEN</span>
+              <span class="mode"><img src="assets/icons/icon-mode-sound.svg" alt="" />05 SOUND</span>
+              <span class="mode"><img src="assets/icons/icon-mode-studio.svg" alt="" />06 STUDIO</span>
             </div>
+            <ul class="specs">
+              <li><b>Many lamps as one:</b> auto-discovers SurpLife, Flux WiFi, and Magic Home lamps on your network.</li>
+              <li><b>Playlists &amp; weekly plan:</b> build smooth colour fades and automated daily room schedules.</li>
+              <li><b>Razer Chroma sync:</b> matches keyboards, mice, mousepads, headsets, and ChromaLink strips.</li>
+              <li><b>Stereo L/R lamp sides:</b> assign left and right room lamps for split lighting and A3 Studio Sync.</li>
+            </ul>
+            <div class="prod-cta">
+              <a class="btn brick" href="downloads/OrbitalStation.exe">DOWNLOAD WINDOWS ↓</a>
+              <a class="btn" href="downloads/OrbitalStation-mac.zip">DOWNLOAD MAC ↓</a>
+            </div>
+            <p class="fine">Win 10/11 &amp; macOS 13+. Free, local-first, zero sign-up paperwork.</p>
           </article>
 
-          <!-- LIGHT ORBIT -->
-          <article id="light-orbit" class="product-plate plate-ink">
-            <div style="display: flex; flex-direction: column; gap: 18px;">
-              <div class="plate-top">
-                <img class="app-icon" src="img/icon-light-orbit.svg" alt="Light Orbit icon" />
-                <div>
-                  <span class="plate-tag">Phone Remote Web App</span>
-                  <h3 class="plate-name">Light Orbit</h3>
-                </div>
+          <article class="prod l7" id="light-orbit">
+            <span class="stamp sage r">NO APP STORE<br />REQUIRED</span>
+            <div class="prod-top">
+              <img class="app-icon" src="assets/icon-l7-128.png" alt="L7 Light Orbit icon" />
+              <div>
+                <div class="prod-tags"><span class="pill sage">L7</span>IPHONE &amp; ANDROID WEB APP</div>
+                <h3>LIGHT ORBIT</h3>
               </div>
-
-              <p class="plate-lead">
-                The pocket remote for your phone's home screen. Switch rooms, dim the lights, or pick a mood with one thumb.
-              </p>
-
-              <div class="plate-preview">
-                <img src="img/light-orbit.png" alt="Light Orbit mobile remote interface" />
-              </div>
-
-              <ul class="spec-list">
-                <li><strong>Many rooms, one list:</strong> control your bedroom, studio, or living room from one clean screen.</li>
-                <li><strong>QR code pairing:</strong> scan the QR code on your PC and it connects by itself.</li>
-                <li><strong>Home-screen app:</strong> opens right in Safari or Chrome and pins like a native app, no App Store needed.</li>
-              </ul>
             </div>
-
-            <div class="plate-cta">
-              <a href="orbit/" class="btn btn-red">Open Light Orbit →</a>
+            <p class="decree">ORBITAL COMMAND, POLITELY SIZED FOR ONE HUMAN THUMB.</p>
+            <p>The pocket remote for every room in your home. Scan a QR code once, pin it to your phone’s home screen, and control brightness, colours, and modes anywhere.</p>
+            <div class="screen-well">
+              <img src="assets/preview-l7-rooms.webp" alt="L7 My Rooms screen" loading="lazy" />
+              <img src="assets/preview-l7-control.webp" alt="L7 room control screen" loading="lazy" />
             </div>
+            <ul class="specs">
+              <li><b>Every room in one list:</b> switch bedroom, desk, or studio lamps on and off with one tap.</li>
+              <li><b>Instant QR code pairing:</b> point your camera at O1 on your PC — nothing to type.</li>
+              <li><b>Home-screen web app:</b> opens in Safari or Chrome and installs full-screen, no App Store needed.</li>
+              <li><b>Live A3 Studio Sync view:</b> see stereo L/R room sync live from your phone when A3 is running.</li>
+            </ul>
+            <div class="prod-cta one"><a class="btn sage" href="orbit/">OPEN L7 LIGHT ORBIT →</a></div>
+            <p class="fine">Works on iPhone (Safari) and Android (Chrome). Zero tracking, zero accounts.</p>
           </article>
         </div>
+
+        <article class="a3" id="a3-infiltrator">
+          <div class="a3-head">
+            <img class="app-icon" src="assets/icon-a3-128.png" alt="A3 Infiltrator icon" />
+            <div>
+              <div class="prod-tags"><span class="pill brick">A3</span><span class="pill ink">COMING SOON</span>WINDOWS DESKTOP APP + VST3 PLUGIN</div>
+              <h3>A3 INFILTRATOR</h3>
+            </div>
+            <span class="stamp">INSPECTED BY THE<br />ACOUSTIC BUREAU</span>
+            <div class="seal" aria-label="Coming soon, calibrating"><b>COMING<br />SOON</b><small>CALIBRATING</small></div>
+          </div>
+          <div class="a3-body">
+            <div>
+              <div class="a3-intro">
+                <img src="assets/poster-30k-speaker.webp" alt="Poster: an alien presenting a speaker" loading="lazy" />
+                <div>
+                  <p class="decree">WE TRAVELLED FOURTEEN GALAXIES TO FIX YOUR MICROPHONE.</p>
+                  <p class="big-decree">YOUR VOICE HAS BEEN CONFISCATED FOR QUALITY IMPROVEMENT.</p>
+                </div>
+              </div>
+              <p class="a3-plain">A real-time <b>voice processor</b> — available as a Windows desktop app and a <b>VST3 plugin</b> — that routes your microphone through a rack of nine alien effect modules before it reaches <b>Discord</b>, games, or a DAW like <b>Cubase</b>.</p>
+              <div class="callout">PRIMARY IN-APP ACTION: <span class="pill brick">INFILTRATE DISCORD</span><em>— 1-click mic routing</em></div>
+              <div class="bridge">
+                <div class="bridge-head"><span><img src="assets/icons/icon-sync.svg" alt="" />STUDIO SYNC · THE PRODUCT BRIDGE</span><span class="pill sage">MONO OR L/R STEREO</span></div>
+                <div class="flow"><span class="node">A3 VOICE RACK</span><span class="arr">→</span><span class="node mid">O1 ORBITAL STATION</span><span class="arr">→</span><span class="node">ROOM LAMPS + RAZER</span></div>
+                <p>A3 drives your room lamps directly through <b>O1 Orbital Station</b> (mono or left/right stereo), so the light in your room follows your voice and active module colours live.</p>
+              </div>
+              <button class="btn sealed" type="button" disabled aria-disabled="true">NOT YET AVAILABLE — COMING SOON</button>
+              <p class="fine"><b>Status: Coming soon.</b> No price and no release date have been decreed yet. The Acoustic Bureau does not rush good design.</p>
+            </div>
+            <div>
+              <div class="rack">
+                <div class="rack-bar"><span>A3 MAIN RACK · 1100 × 680 DESKTOP + VST3</span><span class="pill brick">PREVIEW · COMING SOON</span></div>
+                <img src="assets/preview-a3-rack.webp" alt="A3 Infiltrator main rack preview" loading="lazy" />
+              </div>
+              <div class="mod-head"><h4>THE 9 ALIEN EFFECT MODULES</h4><span>EACH OWNS ONE ROOM-LAMP COLOUR</span></div>
+              <div class="mods">
+                <div class="mod" style="--fx:#C83232;--tint:#F4D6D2"><div class="mod-name"><i>G2</i>GATENATOR</div><div class="mod-role">NOISE GATE</div><span class="mod-tag">SILENCE IS COMPLIANCE</span></div>
+                <div class="mod" style="--fx:#D69B1E;--tint:#F6E9C8;--code:#1E1D1A"><div class="mod-name"><i>S1</i>SQUASHINATOR</div><div class="mod-role">COMPRESSOR</div><span class="mod-tag">UNIFORM DYNAMICS FOR ALL</span></div>
+                <div class="mod" style="--fx:#1E7E8C;--tint:#D2E8EB"><div class="mod-name"><i>E7</i>EQUALIZINATOR</div><div class="mod-role">PARAMETRIC EQ</div><span class="mod-tag">HARMONIC BALANCE IS MANDATORY</span></div>
+                <div class="mod" style="--fx:#789C2A;--tint:#E3ECCF;--code:#1E1D1A"><div class="mod-name"><i>F5</i>FILTRINATOR</div><div class="mod-role">FILTER</div><span class="mod-tag">EXCESS FREQUENCIES REASSIGNED</span></div>
+                <div class="mod" style="--fx:#2D5FA8;--tint:#D4E1F4"><div class="mod-name"><i>P4</i>PITCHINATOR</div><div class="mod-role">PITCH SHIFT</div><span class="mod-tag">GRAVITY IS OPTIONAL</span></div>
+                <div class="mod" style="--fx:#268C58;--tint:#D1EADB"><div class="mod-name"><i>X9</i>ALIENATOR</div><div class="mod-role">ALIEN VOICE</div><span class="mod-tag">SPEAK LIKE AN ENGINEER</span></div>
+                <div class="mod" style="--fx:#D86422;--tint:#F5DFD1"><div class="mod-name"><i>R2</i>ROBOTINATOR</div><div class="mod-role">RING MOD / VOCODER</div><span class="mod-tag">PRECISION SPEECH MODULATION</span></div>
+                <div class="mod" style="--fx:#B83B78;--tint:#F0D5E3"><div class="mod-name"><i>T8</i>ABDUCTINATOR</div><div class="mod-role">GLITCH / TRACTOR BEAM</div><span class="mod-tag">TIME NEATLY REARRANGED</span></div>
+                <div class="mod" style="--fx:#6B469E;--tint:#E3DAF0"><div class="mod-name"><i>V6</i>VOIDINATOR</div><div class="mod-role">SPACE ECHO / REVERB</div><span class="mod-tag">THE VOID IS WELL-INSULATED</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ========================================================================
-         BAND 3: HOW IT WORKS (WARM CREAM)
-         ======================================================================== -->
-    <section id="how-it-works" class="band band-cream">
-      <span class="reg reg-ink reg-v" style="top: 36px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-red reg-sq" style="bottom: 36px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-ink reg-tick" style="bottom: 64px; right: 0;" aria-hidden="true"></span>
+    <!-- ticker 2 -->
+    <div class="ticker" aria-label="Dispatch ticker">
+      <span class="tag sage">DISPATCH</span>
+      <div class="ticker-viewport"><div class="ticker-track">
+        <span>NO MANUAL REQUIRED. WE MADE IT OBVIOUS ON PURPOSE</span>
+        <span>YOUR ROOM LIGHTING NOW REFLECTS YOUR ACOUSTIC AUTHORITY</span>
+        <span>CONNECTION ESTABLISHED. THANK YOU FOR COOPERATING WITH GOOD DESIGN</span>
+        <span>ZERO CLOUD SERVERS · ZERO ROUTER PORT-FORWARDING · ZERO CONFUSION</span>
+      </div></div>
+    </div>
 
-      <div class="inner">
-        <div class="band-kicker">02 / How it works</div>
-        <h2 class="band-heading">Set up in three steps</h2>
-
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">01</span>
-            <h3 class="step-title">Install Orbital Station</h3>
-            <p class="step-copy">
-              Open <strong>Orbital Station</strong> on the Windows PC or Mac in your room. It finds your Wi-Fi lamps and connects to Razer Chroma automatically.
-            </p>
+    <!-- interlude 2 -->
+    <section class="interlude" aria-label="Ministry of Clarity bulletin" style="border-top:0">
+      <div class="container">
+        <div class="poster-card">
+          <img src="assets/poster-30l-phone.webp" alt="Constructivist poster: an alien presenting a phone" loading="lazy" />
+          <div>
+            <div class="kicker">MINISTRY OF CLARITY · BULLETIN 02</div>
+            <h2>NO MANUAL REQUIRED. WE MADE IT OBVIOUS ON PURPOSE.</h2>
+            <p>Pairing your computer and phone takes three plain steps and zero router settings. If a human has to read a 40-page PDF, the alien engineers consider it a personal embarrassment.</p>
           </div>
-
-          <div class="step-card">
-            <span class="step-num">02</span>
-            <h3 class="step-title">Connect with Tailscale</h3>
-            <p class="step-copy">
-              Turn on free <strong>Tailscale</strong> on your PC and phone. It builds a private, encrypted link between your devices—no router setup required.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <span class="step-num">03</span>
-            <h3 class="step-title">Pair by scanning the QR code</h3>
-            <p class="step-copy">
-              Open <strong>Light Orbit</strong> on your phone, tap <strong>Scan QR code</strong> and point it at your PC screen. It connects by itself—nothing to type.
-            </p>
-          </div>
+          <div class="poster-stamps"><span class="stamp">APPROVED BY THE<br />MINISTRY OF CLARITY</span></div>
         </div>
       </div>
     </section>
 
-    <!-- ========================================================================
-         BAND 4: DOWNLOAD (WARM INK)
-         ======================================================================== -->
-    <section id="download" class="band band-ink">
-      <span class="reg reg-red reg-sq" style="top: 34px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-cream reg-v" style="bottom: 34px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-red reg-bar" style="top: 48%; right: 0;" aria-hidden="true"></span>
+    <!-- how it works -->
+    <section class="band sand" id="how-it-works">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="kicker">02 / FIELD INSTALLATION PROTOCOL</div>
+            <h2 class="sec">SET UP IN THREE CALM STEPS</h2>
+            <p class="lead">No accounts, no router menus, and no typing IP addresses. Just install, link, and scan.</p>
+          </div>
+          <span class="stamp ink">CERTIFIED OBVIOUS</span>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-top"><span class="step-num">01</span><span class="pill line">ROOM PC OR MAC</span></div><h3>INSTALL O1 ORBITAL STATION</h3><p>Open <b>O1 Orbital Station</b> on the Windows PC or Mac in your room. It scans your Wi-Fi for lamps and connects to Razer Chroma automatically.</p></div>
+          <div class="step"><div class="step-top"><span class="step-num">02</span><span class="pill line">PRIVATE LINK</span></div><h3>TURN ON FREE TAILSCALE</h3><p>Switch on free <b>Tailscale</b> on your PC and phone. It builds a private, encrypted tunnel between your own devices — zero router setup required.</p></div>
+          <div class="step"><div class="step-top"><span class="step-num">03</span><span class="pill line">ONE-SECOND PAIR</span></div><h3>SCAN THE QR CODE WITH L7</h3><p>Open <b>L7 Light Orbit</b> on your phone, tap <b>SCAN QR CODE</b>, and point it at your PC screen. It connects by itself — nothing to type.</p></div>
+        </div>
+        <div class="effort"><span>TOTAL ESTIMATED HUMAN EFFORT: APPROXIMATELY 90 EARTH SECONDS</span><span class="pill ochre">FORM 7-B: WAIVED</span></div>
+      </div>
+    </section>
 
-      <div class="inner">
-        <div class="band-kicker">03 / Download</div>
-        <h2 class="band-heading">Get Ground Station</h2>
-
+    <!-- download -->
+    <section class="band" id="download">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="kicker">03 / OFFICIAL DISTRIBUTION BUREAU</div>
+            <h2 class="sec">ACQUIRE COOL ALIEN THING</h2>
+            <p class="lead">Choose your computer or phone below. Free forever, no subscriptions, and zero cloud logins.</p>
+          </div>
+          <span class="stamp sage">FREE ACROSS<br />14 GALAXIES</span>
+        </div>
         <div class="dl-grid">
-          <!-- Windows -->
-          <div class="dl-card dl-card-primary">
-            <div>
-              <div class="dl-head">
-                <h3 class="dl-os">Windows</h3>
-                <span class="dl-pill">Win 10/11</span>
-              </div>
-              <p class="dl-desc">
-                <strong>Orbital Station</strong> desktop app for the PC in your room. Runs Wi-Fi lamps and Razer gear.
-              </p>
-            </div>
-            <a href="downloads/OrbitalStation.exe" class="btn btn-sage">Download for Windows</a>
+          <div class="dl primary">
+            <div class="dl-head"><h3><img src="assets/icons/icon-windows.svg" alt="" />WINDOWS</h3><span class="pill brick">WIN 10/11</span></div>
+            <p><b>O1 Orbital Station</b> desktop app for the PC in your room. Runs Wi-Fi lamps and Razer Chroma gear together.</p>
+            <a class="btn brick" href="downloads/OrbitalStation.exe">DOWNLOAD WINDOWS ↓</a>
+            <span class="micro">OrbitalStation.exe · Primary edition</span>
           </div>
-
-          <!-- Mac -->
-          <div class="dl-card">
-            <div>
-              <div class="dl-head">
-                <h3 class="dl-os">Mac</h3>
-                <span class="dl-pill">macOS 13+</span>
-              </div>
-              <p class="dl-desc">
-                <strong>Orbital Station</strong> for the Mac in your room. Lamps, playlists, screen sync and the weekly plan.
-              </p>
-              <div class="dl-how">Unzip → drag to Applications → right-click → Open</div>
-            </div>
-            <a href="downloads/OrbitalStation-mac.zip" class="btn btn-sage">Download for Mac</a>
+          <div class="dl">
+            <div class="dl-head"><h3><img src="assets/icons/icon-mac.svg" alt="" />MAC</h3><span class="pill line">MACOS 13+</span></div>
+            <p><b>O1 Orbital Station</b> for the Mac in your room. Lamps, playlists, screen sync, and weekly plan.</p>
+            <div class="how">Unzip → drag to Applications → right-click → Open</div>
+            <a class="btn sage" href="downloads/OrbitalStation-mac.zip">DOWNLOAD MAC ↓</a>
           </div>
-
-          <!-- iPhone -->
-          <div class="dl-card">
-            <div>
-              <div class="dl-head">
-                <h3 class="dl-os">iPhone</h3>
-                <span class="dl-pill">Safari</span>
-              </div>
-              <p class="dl-desc">
-                Open Light Orbit in Safari and pin it straight to your home screen.
-              </p>
-              <div class="dl-how">Safari → Share → Add to Home Screen</div>
-            </div>
-            <a href="orbit/" class="btn btn-red">Open Light Orbit</a>
+          <div class="dl">
+            <div class="dl-head"><h3><img src="assets/icons/icon-iphone.svg" alt="" />IPHONE</h3><span class="pill line">SAFARI</span></div>
+            <p>Open <b>L7 Light Orbit</b> in Safari and pin it straight to your home screen like a native app.</p>
+            <div class="how">Safari → Share → Add to Home Screen</div>
+            <a class="btn" href="orbit/">OPEN L7 LIGHT ORBIT →</a>
           </div>
-
-          <!-- Android -->
-          <div class="dl-card">
-            <div>
-              <div class="dl-head">
-                <h3 class="dl-os">Android</h3>
-                <span class="dl-pill">Chrome</span>
-              </div>
-              <p class="dl-desc">
-                Open Light Orbit in Chrome and install it as a full-screen app.
-              </p>
-              <div class="dl-how">Chrome → Install app</div>
-            </div>
-            <a href="orbit/" class="btn">Open Light Orbit</a>
+          <div class="dl">
+            <div class="dl-head"><h3><img src="assets/icons/icon-android.svg" alt="" />ANDROID</h3><span class="pill line">CHROME</span></div>
+            <p>Open <b>L7 Light Orbit</b> in Chrome and install it as a full-screen pocket remote.</p>
+            <div class="how">Chrome → Install app</div>
+            <a class="btn" href="orbit/">OPEN L7 LIGHT ORBIT →</a>
           </div>
         </div>
+        <div class="notice"><span class="pill ink">NOTICE · WINDOWS</span><span><strong class="lbl">NOTICE TO CITIZENS:</strong> Windows SmartScreen is a cautious Earth guard that flags brand-new indie apps. Simply click <b>More info → Run anyway</b> to proceed calmly with illumination.</span></div>
+        <div class="notice mac"><span class="pill ink">NOTICE · MACOS</span><span><strong class="lbl">FIRST-OPEN PROTOCOL:</strong> The first time, <b>right-click the app → Open</b>. If macOS still hesitates, open <b>System Settings → Privacy &amp; Security → Open Anyway</b>. Allow <b>Local Network</b> (to find your lamps) and, for screen sync, <b>Screen Recording</b>. Razer Chroma and Sound modes are Windows-only for now.</span></div>
+        <p class="fine">Downloading constitutes voluntary cooperation with good design. <b>Zero telemetry. Zero accounts.</b> A3 Infiltrator download links will appear here once orbital calibration concludes.</p>
+      </div>
+    </section>
 
-        <div class="smartscreen-note">
-          <span class="smartscreen-badge">Windows note</span>
-          <span>Windows SmartScreen may appear because Orbital Station is a brand-new indie app—just click <strong>More info → Run anyway</strong>.</span>
-        </div>
-        <div class="smartscreen-note">
-          <span class="smartscreen-badge">Mac note</span>
-          <span>The first time, <strong>right-click the app → Open</strong>. If macOS still blocks it, go to <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. Allow <strong>Local Network</strong> (to find your lamps) and, for screen sync, <strong>Screen Recording</strong>. Razer and the sound modes are Windows-only for now.</span>
+    <!-- interlude 3 -->
+    <section class="interlude" aria-label="Civic harmony announcement">
+      <div class="container">
+        <div class="poster-card">
+          <img src="assets/poster-30n-figure.webp" alt="Constructivist poster: an earnest alien standing tall" loading="lazy" />
+          <div>
+            <div class="kicker">CIVIC HARMONY ANNOUNCEMENT · BULLETIN 03</div>
+            <h2>PLEASE REMAIN CALM AND ILLUMINATED.</h2>
+            <p>Still wondering about Wi-Fi lamp compatibility, privacy, Razer gear, or when A3 Infiltrator arrives? The Ministry of Clarity has prepared six plain-English answers below.</p>
+          </div>
+          <div class="poster-stamps"><span class="pill sage">STATUS 200 · PAGE IMPROVED</span><span class="stamp r">0 HUMANS<br />CONFUSED</span></div>
         </div>
       </div>
     </section>
 
-    <!-- ========================================================================
-         BAND 5: FAQ (BRICK RED — REQUIRED .faq-item / .faq-q / .faq-a MARKUP)
-         ======================================================================== -->
-    <section id="faq" class="band band-red">
-      <span class="reg reg-ink reg-v" style="top: 32px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-ink reg-sq" style="bottom: 32px; left: 18px;" aria-hidden="true"></span>
-      <span class="reg reg-ink reg-tick" style="top: 44%; right: 0;" aria-hidden="true"></span>
-
-      <div class="inner">
-        <div class="band-kicker">04 / FAQ</div>
-        <h2 class="band-heading">Quick answers</h2>
-
-        <div class="faq-list">
-          <div class="faq-item open">
-            <button class="faq-q" type="button" aria-expanded="true">
-              <span>Is it free?</span>
-              <span class="faq-toggle-icon" aria-hidden="true">−</span>
-            </button>
-            <div class="faq-a">
-              Yes—completely free. Ground Station, Orbital Station, and Light Orbit have no subscriptions, no accounts, and no locked modes. Tailscale's personal plan for connecting your phone is free too.
-            </div>
+    <!-- faq -->
+    <section class="band sand" id="faq" style="border-top:0">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="kicker">04 / PUBLIC INQUIRY DESK</div>
+            <h2 class="sec">FREQUENTLY SUBMITTED INQUIRIES</h2>
+            <p class="lead">Clear, honest answers with zero fine-print surprises.</p>
           </div>
-
-          <div class="faq-item">
-            <button class="faq-q" type="button" aria-expanded="false">
-              <span>Does my PC need to stay on?</span>
-              <span class="faq-toggle-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-a">
-              Your room's PC needs to be awake for live modes (Screen sync, Sound, Playlists, Weekly plan) and phone remote control. If you pick a solid color or warm white and shut your PC down, your Wi-Fi lamps keep shining in that color.
-            </div>
+          <span class="stamp ink">FORM 7-B:<br />NO FORMS REQUIRED</span>
+        </div>
+        <div class="faq-grid">
+          <div class="faq-list">
+            <div class="faq-item open"><button class="faq-q" type="button" aria-expanded="true"><span>IS IT FREE?</span><span class="faq-toggle-icon" aria-hidden="true">−</span></button>
+              <div class="faq-a"><span class="dec">DECREE: GOOD DESIGN SHALL NOT REQUIRE A MONTHLY TRIBUTE.</span>Yes — completely free. <b>O1 Orbital Station</b> and <b>L7 Light Orbit</b> have no subscriptions, no accounts, and no locked modes. Tailscale’s personal plan for connecting your phone is free too.</div></div>
+            <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>DOES MY PC NEED TO STAY ON?</span><span class="faq-toggle-icon" aria-hidden="true">+</span></button>
+              <div class="faq-a">Your room’s PC or Mac needs to be awake for live modes (Screen, Sound, Playlist, Weekly plan, Studio Sync) and phone remote control. If you pick a solid colour or warm white and shut your computer down, your Wi-Fi lamps stay lit in that colour.</div></div>
+            <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>WHICH LIGHTS WORK?</span><span class="faq-toggle-icon" aria-hidden="true">+</span></button>
+              <div class="faq-a">Any Wi-Fi LED strip or bulb using the <b>Magic Home protocol</b> — including most <b>SurpLife</b>, Flux WiFi, and Zengge lamps on your home Wi-Fi. O1 scans and finds them automatically.</div></div>
+            <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>WHICH RAZER DEVICES WORK?</span><span class="faq-toggle-icon" aria-hidden="true">+</span></button>
+              <div class="faq-a">Any <b>Razer Chroma RGB</b> device supported by Razer Synapse — keyboards, mice, mousepads, headsets, and ChromaLink strips. You can toggle each device on or off inside Settings.</div></div>
+            <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>IS IT PRIVATE?</span><span class="faq-toggle-icon" aria-hidden="true">+</span></button>
+              <div class="faq-a">100%. Everything runs on your own devices and travels only over your private encrypted <b>Tailscale</b> link. There are no cloud servers, no logins, and no tracking.</div></div>
+            <div class="faq-item open"><button class="faq-q" type="button" aria-expanded="true"><span>WHEN DOES A3 INFILTRATOR ARRIVE?</span><span class="faq-toggle-icon" aria-hidden="true">−</span></button>
+              <div class="faq-a"><span class="dec">DISPATCH FROM THE ACOUSTIC BUREAU: CALIBRATION IN PROGRESS.</span><b>Coming soon.</b> We are finishing calibration on the Windows desktop app and VST3 plugin (with all 9 modules and O1 Studio Sync). No release date is set yet — check back here for official dispatch.</div></div>
           </div>
-
-          <div class="faq-item">
-            <button class="faq-q" type="button" aria-expanded="false">
-              <span>Which lights work?</span>
-              <span class="faq-toggle-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-a">
-              Any Wi-Fi LED strip or bulb using the <strong>Magic Home protocol</strong>—including most <strong>SurpLife</strong>, Flux WiFi, and Zengge lamps on your home Wi-Fi. Orbital Station scans and finds them for you.
+          <aside class="desk">
+            <div class="desk-bar"><span>MINISTRY OF CLARITY</span><span class="pill brick">DESK #01</span></div>
+            <img src="assets/poster-30m-portrait.webp" alt="Heroic portrait of a calm alien official" loading="lazy" />
+            <div class="desk-body">
+              <q>A CONFUSED VISITOR IS A FAILURE OF ALIEN ENGINEERING.</q>
+              <p>Every button is labelled plainly. Every download works locally on your own hardware. No human was confused in the preparation of this website.</p>
+              <span class="stamp">APPROVED BY THE<br />MINISTRY OF CLARITY</span>
             </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-q" type="button" aria-expanded="false">
-              <span>Which Razer devices work?</span>
-              <span class="faq-toggle-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-a">
-              Any <strong>Razer Chroma RGB</strong> device that works with Razer Synapse—keyboards, mice, mousepads, headsets, and ChromaLink strips. You can switch each one on or off inside Settings.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-q" type="button" aria-expanded="false">
-              <span>Is it private?</span>
-              <span class="faq-toggle-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="faq-a">
-              100%. Everything runs on your own devices and travels only over your encrypted <strong>Tailscale</strong> link. There are no Ground Station cloud servers, no logins, and no tracking.
-            </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- ==========================================================================
-       BAND 6: ARCHIVAL FOOTER CREDITS (WARM INK)
-       ========================================================================== -->
-  <footer class="site-footer">
-    <div class="inner footer-inner">
-      <div class="footer-brand">
-        <img src="img/logo-ground-station-mark.svg" alt="Ground Station mark" />
-        <div>
-          <div class="footer-wordmark">GROUND STATION</div>
-          <div class="footer-family">ORBITAL STATION • LIGHT ORBIT</div>
+  <footer class="site-foot">
+    <div class="container">
+      <div class="foot-row">
+        <div class="brand">
+          <span class="logo-tile"><img src="assets/logo-30a-128.png" alt="COOL ALIEN THING logo" width="32" height="32" /></span>
+          <div><div class="brand-name disp">COOL ALIEN THING</div><div class="foot-family">A3 INFILTRATOR · O1 ORBITAL STATION · L7 LIGHT ORBIT</div></div>
         </div>
+        <div class="credits"><div><b>Made by Nadav · 2026</b></div><div>Typography: Oswald &amp; Space Grotesk (SIL OFL 1.1)</div></div>
       </div>
-
-      <div class="footer-credits">
-        <div><strong>Made by Nadav • 2026</strong></div>
-        <div>Set in Sixtyfour, Workbench &amp; Rubik</div>
-      </div>
+      <div class="colophon"><span>NO HUMANS WERE CONFUSED IN THE MAKING OF THIS WEBSITE. · DOWNLOADING CONSTITUTES VOLUNTARY COOPERATION WITH GOOD DESIGN.</span><span class="pill sage">STATUS 200 · THIS PAGE HAS BEEN IMPROVED</span></div>
     </div>
   </footer>
 
-  <!-- Tiny inline script: FAQ accordion toggle only -->
   <script>
     (function () {
       document.documentElement.classList.add('js');
-      // on a Mac desktop, the main download button offers the Mac app
-      var hero = document.getElementById('heroDownload');
-      if (hero && /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) {
-        hero.href = 'downloads/OrbitalStation-mac.zip';
-        hero.textContent = 'Download for Mac';
+      var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // tickers: second copy of the items so the loop is seamless
+      document.querySelectorAll('.ticker-track').forEach(function (t) {
+        Array.prototype.slice.call(t.children).forEach(function (s) { var c = s.cloneNode(true); c.setAttribute('aria-hidden', 'true'); t.appendChild(c); });
+      });
+
+      // splash line on the title: random on load, new one on click / Enter / Space
+      var SPLASH_LINES = [
+        "NOW WITH 30% MORE CLARITY!", "APPROVED BY 14 GALAXIES!", "YOUR LAMPS MISSED YOU!", "RESISTANCE IS UNNECESSARY. IT IS EASY.",
+        "CONTAINS NO HUMAN ERRORS!", "PLEASE REMAIN CALM AND ILLUMINATED.", "ONE BUTTON. ZERO CONFUSION!", "FORM 7-B NOT REQUIRED!",
+        "CERTIFIED OBVIOUS SINCE 2026!", "ZERO CLOUD! 100% YOUR ROOM!", "WE FIXED YOUR MICROPHONE TOO!", "NO MANUALS WERE HARMED!",
+        "SYNCHRONISED FOR YOUR COMFORT!", "COMPLY WITH WARM LIGHTING!", "INSPECTED BY THE ACOUSTIC BUREAU!", "NO SUBSCRIPTIONS IN THIS GALAXY!",
+        "TAILSCALE APPROVED BY SAUCER!", "QR CODE PAIR IN ONE SECOND!", "A3 CALIBRATING IN LOW ORBIT!", "NOW IN STEREO LEFT AND RIGHT!",
+        "RAZER CHROMA NOW COOPERATING!", "ZERO ACCOUNTS! ZERO LOGINS!", "POLITELY BEAMING GOOD DESIGN!", "MADE OBVIOUS ON PURPOSE!",
+        "WARM PAPER. ZERO EYE FATIGUE!", "APPROVED BY THE MINISTRY OF CLARITY!", "SILENCE IS COMPLIANCE!", "GRAVITY IS OPTIONAL FOR VOCALS!",
+        "THE VOID IS WELL-INSULATED!", "HARMONIC BALANCE IS MANDATORY!", "STATUS 200: PAGE IMPROVED!", "NO HUMANS WERE CONFUSED!",
+        "LOCAL NETWORKS ONLY! VERY COZY!", "FREE ACROSS ALL KNOWN SECTORS!", "YOUR DESK LAMP HAS PROMOTED ITSELF!", "ZERO ROUTER SETTINGS REQUIRED!",
+        "POCKET REMOTE! NO APP STORE!", "CALMEST BUTTONS ON PLANET EARTH!", "14,892 CITIZENS CAN'T BE CONFUSED!", "UNIFORM DYNAMICS FOR ALL!",
+        "EXCESS FREQUENCIES REASSIGNED!", "TIME HAS BEEN NEATLY REARRANGED!", "THANK YOU FOR COOPERATING!", "FOURTEEN GALAXIES OF UX RESEARCH!",
+        "DESIGNED BY EARNEST OFF-WORLDERS!", "YOUR VOICE: CONFISCATED POLITELY!", "SMARTSCREEN IS JUST BEING SHY!", "DO NOT PANIC. JUST CLICK DOWNLOAD."
+      ];
+      var splash = document.getElementById('splashLine'), stage = document.getElementById('titleStage'), last = -1;
+      function newSplash() {
+        var i; do { i = Math.floor(Math.random() * SPLASH_LINES.length); } while (i === last);
+        last = i; splash.textContent = SPLASH_LINES[i];
       }
-      // FAQ: one tap opens / closes an answer
+      newSplash();
+      stage.addEventListener('click', newSplash);
+      stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); newSplash(); } });
+
+      // directive of the day: one per calendar day
+      var DIRECTIVES = [
+        "PLEASE REMAIN CALM AND ILLUMINATED AT ALL TIMES.", "ONE BUTTON SHALL NEVER DO TWO MYSTERIOUS THINGS.",
+        "YOUR DESK LAMP DESERVES INTERGALACTIC SYNC.", "NO CITIZEN SHALL BE ASKED TO CREATE AN ACCOUNT.",
+        "GOOD SOUND AND WARM LIGHT ARE CIVIC VIRTUES.", "WE TRAVELLED FOURTEEN GALAXIES TO REMOVE CLUTTER."
+      ];
+      var now = new Date(), day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000), d = day % DIRECTIVES.length;
+      document.getElementById('directiveNo').textContent = 'DIRECTIVE #0' + (42 + d);
+      document.getElementById('directiveText').textContent = DIRECTIVES[d];
+
+      // citizens cooperating: seeded per day, +1 every 14 s while visible
+      var count = 14800 + day, cEl = document.getElementById('citizens');
+      function showCount() { cEl.textContent = count.toLocaleString('en-US'); }
+      showCount();
+      if (!reduced) setInterval(function () { if (document.visibilityState === 'visible') { count++; showCount(); } }, 14000);
+
+      // on a Mac desktop the main download button offers the Mac app
+      var hero = document.getElementById('heroDownload');
+      if (/Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) {
+        hero.href = 'downloads/OrbitalStation-mac.zip';
+        hero.textContent = 'DOWNLOAD FOR MAC ↓';
+      }
+
+      // FAQ accordion
       document.querySelectorAll('.faq-item').forEach(function (item) {
         var btn = item.querySelector('.faq-q'), icon = item.querySelector('.faq-toggle-icon');
-        if (!btn) return;
         btn.addEventListener('click', function () {
-          var isOpen = item.classList.toggle('open');
-          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          if (icon) icon.textContent = isOpen ? '-' : '+';
+          var open = item.classList.toggle('open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          icon.textContent = open ? '−' : '+';
         });
       });
-      // reveal sections as they scroll in, with a small stagger between siblings
-      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var groups = ['.band-kicker', '.band-heading', '.dark-grid > *', '.arrow-index li', '.products-grid > *', '.plate-cta', '.step-card', '.dl-card', '.smartscreen-note', '.faq-item', '.footer-inner > *'];
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-      groups.forEach(function (sel) {
+
+      // gentle reveal as sections scroll in
+      if (reduced || !('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+      ['.sec-head', '.poster-card', '.prod', '.a3', '.step', '.dl', '.notice', '.faq-item', '.desk'].forEach(function (sel) {
         document.querySelectorAll(sel).forEach(function (el) {
-          if (el.classList.contains('reveal')) return;
           var i = Array.prototype.indexOf.call(el.parentNode.children, el);
-          el.style.setProperty('--d', Math.min(i, 6) * 90 + 'ms');
+          el.style.setProperty('--d', Math.min(i, 5) * 80 + 'ms');
           el.classList.add('reveal'); io.observe(el);
         });
       });
