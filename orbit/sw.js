@@ -1,6 +1,8 @@
 // Light Orbit service worker: keeps the app shell available offline; station API calls always go to the network.
-const CACHE = 'light-orbit-v6';
-const SHELL = ['./', 'index.html', 'orbit.js', 'wheel.js', 'jsQR.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'light-orbit-v7';
+const SHELL = ['./', 'index.html', 'orbit.js', 'jsQR.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'fonts/Oswald-Bold.ttf', 'fonts/SpaceGrotesk-Medium.ttf', 'fonts/SpaceGrotesk-Bold.ttf', 'icons/logo-30a-96.png', 'icons/icon-qr-scan.svg',
+  'icons/seal-power-on.svg', 'icons/seal-power-off.svg', 'icons/seal-sync-live.svg', ...['color', 'white', 'playlist', 'screen', 'sound', 'studio'].map(m => 'icons/icon-mode-' + m + '.svg')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

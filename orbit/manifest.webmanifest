@@ -1,13 +1,13 @@
 {
-  "name": "Light Orbit",
+  "name": "L7 Light Orbit",
   "short_name": "Light Orbit",
-  "description": "Remote control for your Orbital Stations — by Ground Station",
+  "description": "Pocket remote for your O1 Orbital Stations — by COOL ALIEN THINGS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#DCC9A9",
-  "theme_color": "#DCC9A9",
+  "background_color": "#F4ECDC",
+  "theme_color": "#1E1D1A",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },

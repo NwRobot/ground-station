@@ -1,1954 +1,391 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Light Orbit — Ground Station</title>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Light Orbit" />
-  <meta name="theme-color" content="#DCC9A9" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="icon" href="icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    /* ==========================================================================
-       GROUND STATION — LIGHT ORBIT (iPHONE POCKET REMOTE PWA)
-       Same family as Orbital Station: 1980s Home Computer + Screen-Printed Poster
-       Palette: Warm Cream (#DCC9A9), Warm Ink (#1E1D1A), Brick Red (#B83A2D),
-                Sage Green (#4E6851) + lighter/darker tints only.
-       ========================================================================== */
-
-    :root {
-      /* Core 4 colors (exact match to Orbital Station) */
-      --paper: #DCC9A9;
-      --ink: #1E1D1A;
-      --red: #B83A2D;
-      --sage: #4E6851;
-
-      /* Tints & shades strictly derived from the 4 colors */
-      --paper-bright: #F4ECDC;
-      --paper-light: #EAE0CC;
-      --paper-dark: #CDB894;
-      --paper-deep: #B9A37E;
-
-      --ink-soft: #3D3A33;
-      --ink-muted: #5C574D;
-
-      --red-dark: #942B20;
-      --red-tint: #ECD5C9;
-
-      --sage-dark: #3A513D;
-      --sage-light: #658168;
-      --sage-tint: #D5DDD0;
-
-      /* Crisp cream for >= 4.8:1 contrast on brick red & sage */
-      --on-dark: #FAF5EA;
-
-      /* Typography */
-      --font-display: 'Fredoka', 'Rubik', ui-rounded, system-ui, sans-serif;
-      --font-body: 'Rubik', system-ui, -apple-system, sans-serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
-
-      /* Radii & tactile outlines */
-      --r-shell: 28px;
-      --r-card: 18px;
-      --r-ctrl: 15px;
-      --r-pill: 999px;
-      --b-thick: 2.5px;
-      --shadow-sm: 2px 2px 0 var(--ink);
-      --shadow-md: 3px 3px 0 var(--ink);
-      --shadow-lg: 4px 4px 0 var(--ink);
-      --ease: 180ms cubic-bezier(0.22, 1, 0.36, 1);
-
-      /* iPhone safe area insets */
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --sal: env(safe-area-inset-left, 0px);
-      --sar: env(safe-area-inset-right, 0px);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      min-height: 100%;
-      background-color: var(--ink);
-    }
-
-    body {
-      font-family: var(--font-body);
-      font-size: 15px;
-      line-height: 1.45;
-      color: var(--ink);
-      background-color: var(--ink);
-      background-image:
-        radial-gradient(rgba(220, 201, 169, 0.08) 1.5px, transparent 1.5px);
-      background-size: 18px 18px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 20px 14px 32px;
-      -webkit-font-smoothing: antialiased;
-      touch-action: manipulation;
-    }
-
-    /* Utility hidden class used by JS */
-    .hidden {
-      display: none !important;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    button:focus-visible,
-    input:focus-visible {
-      outline: 3px solid var(--red);
-      outline-offset: 2px;
-    }
-
-    /* ==========================================================================
-       PHONE CHASSIS (375–430px iPhone PWA / Centered Pocket Frame on Desktop)
-       ========================================================================== */
-    .phone-chassis {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      min-height: 780px;
-      background-color: var(--paper);
-      border: 3px solid var(--ink);
-      border-radius: var(--r-shell);
-      box-shadow: 0 0 0 3px var(--paper-dark), 8px 8px 0 rgba(0, 0, 0, 0.45);
-      padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(20px + var(--sab)) calc(16px + var(--sal));
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      overflow: hidden;
-      isolation: isolate;
-    }
-
-    /* Risograph / warm uncoated paper grain overlay (CSS SVG data-URI only) */
-    .phone-chassis::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-      opacity: 0.055;
-      mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    }
-
-    /* True full-screen edge-to-edge on iPhone viewports (<= 460px) */
-    @media (max-width: 460px) {
-      html, body {
-        background-color: var(--paper);
-      }
-      body {
-        padding: 0;
-        background-image: none;
-      }
-      .phone-chassis {
-        max-width: 100%;
-        min-height: 100dvh;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-        padding: calc(14px + var(--sat)) calc(15px + var(--sar)) calc(20px + var(--sab)) calc(15px + var(--sal));
-      }
-    }
-
-    /* ==========================================================================
-       SHARED TOP BRAND BAR
-       ========================================================================== */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 2px dashed rgba(30, 29, 26, 0.25);
-    }
-
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand-icon-wrap {
-      flex-shrink: 0;
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: var(--paper-light);
-      border: var(--b-thick) solid var(--ink);
-      box-shadow: var(--shadow-sm);
-      display: grid;
-      place-items: center;
-      padding: 3px;
-    }
-
-    #icon-light-orbit.brand-icon {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .brand-titles {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .brand-name {
-      font-family: var(--font-display);
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1.05;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-
-    .brand-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-soft);
-    }
-
-    .net-pill {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: var(--r-pill);
-      background: var(--sage);
-      color: var(--on-dark);
-      border: 2px solid var(--ink);
-      box-shadow: 2px 2px 0 var(--ink);
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 600;
-      transform: rotate(-1.5deg);
-    }
-
-    .net-pill::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--on-dark);
-    }
-
-    /* ==========================================================================
-       SCREEN WRAPPER & HEADINGS
-       ========================================================================== */
-    .screen {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .screen-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .screen-title-wrap {
-      position: relative;
-      display: inline-block;
-    }
-
-    .screen-title {
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--ink);
-    }
-
-    .title-underline {
-      display: block;
-      width: 100%;
-      height: 6px;
-      margin-top: -1px;
-      pointer-events: none;
-    }
-
-    .screen-sub {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--sage-dark);
-      background: var(--sage-tint);
-      border: 2px solid var(--ink);
-      border-radius: var(--r-pill);
-      padding: 4px 11px;
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-      white-space: nowrap;
-    }
-
-    /* ==========================================================================
-       SHARED TACTILE BUTTONS (.key-btn, .key-dark, .key-green, .key-orange)
-       ========================================================================== */
-    .key-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 50px;
-      padding: 10px 16px;
-      border-radius: 16px;
-      border: var(--b-thick) solid var(--ink);
-      background: var(--paper-light);
-      color: var(--ink);
-      font-family: var(--font-display);
-      font-size: 15.5px;
-      font-weight: 600;
-      line-height: 1.1;
-      box-shadow: var(--shadow-md);
-      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
-    }
-
-    .key-btn:hover {
-      background: var(--paper-bright);
-      transform: translate(-1px, -1px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .key-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    .key-btn svg {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      stroke-width: 2.3;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
-    }
-
-    .key-dark {
-      background: var(--paper-light);
-      color: var(--ink);
-    }
-
-    .key-green {
-      background: var(--sage);
-      color: var(--on-dark);
-    }
-
-    .key-green:hover {
-      background: var(--sage-dark);
-      color: var(--on-dark);
-    }
-
-    /* Brick red action button (preserves .key-orange class) */
-    .key-orange {
-      background: var(--red);
-      color: var(--on-dark);
-    }
-
-    .key-orange:hover {
-      background: var(--red-dark);
-      color: var(--on-dark);
-    }
-
-    /* ==========================================================================
-       1) SCREEN STATIONS (#screenStations) — MY ROOMS LIST
-       ========================================================================== */
-    #stationList {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* Runtime station row (.st-row + .online / .offline / .active) */
-    .st-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 78px;
-      padding: 12px 13px;
-      background: var(--paper-bright);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-lg);
-      cursor: pointer;
-      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease);
-    }
-
-    .st-row:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--ink);
-    }
-
-    .st-row:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-    }
-
-    .st-row.active {
-      background: var(--paper-bright);
-      box-shadow: inset 0 0 0 2px var(--sage), var(--shadow-lg);
-    }
-
-    .st-row.offline {
-      background: var(--paper-light);
-    }
-
-    /* Status indicator dot (.st-dot + .on / .off, plus parent .online / .offline) */
-    .st-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid var(--ink);
-      background: var(--paper-deep);
-      flex-shrink: 0;
-    }
-
-    .st-dot.on,
-    .st-row.online .st-dot:not(.off) {
-      background: var(--sage);
-    }
-
-    .st-dot.off,
-    .st-row.offline .st-dot:not(.on) {
-      background: var(--paper-dark);
-    }
-
-    /* Room current color swatch */
-    .st-swatch {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      border: var(--b-thick) solid var(--ink);
-      box-shadow: var(--shadow-sm);
-      flex-shrink: 0;
-      position: relative;
-      background-color: var(--paper-dark);
-    }
-
-    .st-swatch::after {
-      content: "";
-      position: absolute;
-      top: 6px;
-      left: 7px;
-      width: 12px;
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(250, 245, 234, 0.42);
-      transform: rotate(-18deg);
-    }
-
-    .st-row.offline .st-swatch {
-      opacity: 0.65;
-    }
-
-    .st-text {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .st-name {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .st-meta {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-soft);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Room quick power pill (.st-power + .on / .off) — >= 48px touch target */
-    .st-power {
-      min-width: 60px;
-      min-height: 48px;
-      padding: 6px 12px;
-      border-radius: 14px;
-      border: 2px solid var(--ink);
-      background: var(--paper-light);
-      color: var(--ink);
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 700;
-      box-shadow: var(--shadow-sm);
-      flex-shrink: 0;
-      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease), color var(--ease);
-    }
-
-    .st-power.on,
-    .st-row.online .st-power:not(.off) {
-      background: var(--sage);
-      color: var(--on-dark);
-    }
-
-    .st-power.off {
-      background: var(--paper);
-      color: var(--ink-soft);
-    }
-
-    .st-power:active {
-      transform: translate(1.5px, 1.5px);
-      box-shadow: 0.5px 0.5px 0 var(--ink);
-    }
-
-    /* Empty state card */
-    #emptyHint {
-      background: var(--paper-light);
-      border: 2px dashed rgba(30, 29, 26, 0.35);
-      border-radius: var(--r-card);
-      padding: 20px 16px;
-      text-align: center;
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--ink-soft);
-    }
-
-    #emptyHint strong {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    /* Thumb-friendly bottom zone on Stations screen */
-    .stations-bottom {
-      margin-top: auto;
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .pocket-tip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-soft);
-      text-align: center;
-    }
-
-    #addStation {
-      width: 100%;
-      min-height: 54px;
-      font-size: 16.5px;
-      border-radius: 18px;
-    }
-
-    /* ==========================================================================
-       2) SCREEN CONTROL (#screenControl) — ONE ROOM REMOTE
-       ========================================================================== */
-    .ctl-nav {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    #backBtn {
-      min-height: 48px;
-      padding: 8px 13px;
-      font-size: 14px;
-      border-radius: 14px;
-      flex-shrink: 0;
-    }
-
-    .ctl-room-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 1px;
-    }
-
-    #ctlName {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--ink);
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #ctlStatus {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--sage-dark);
-    }
-
-    #ctlStatus.off {
-      color: var(--red-dark);
-    }
-
-    /* Big thumb-friendly Power button (#power) */
-    #power {
-      flex-shrink: 0;
-      min-width: 56px;
-      min-height: 48px;
-      padding: 8px 13px;
-      border-radius: 14px;
-      border: var(--b-thick) solid var(--ink);
-      background: var(--red);
-      color: var(--on-dark);
-      box-shadow: var(--shadow-md);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 700;
-      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease), color var(--ease);
-    }
-
-    #power svg {
-      width: 17px;
-      height: 17px;
-      stroke: currentColor;
-      stroke-width: 2.6;
-      fill: none;
-      stroke-linecap: round;
-    }
-
-    #power:hover {
-      background: var(--red-dark);
-    }
-
-    #power:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    #power.off {
-      background: var(--paper-light);
-      color: var(--ink);
-    }
-
-    /* Offline Banner */
-    #offlineBanner {
-      background: var(--red-tint);
-      color: var(--red-dark);
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      box-shadow: var(--shadow-sm);
-      padding: 10px 13px;
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 600;
-      text-align: center;
-    }
-
-    /* Shared Now-Playing Card (.lcd-bezel — matching Orbital Station!) */
-    .lcd-bezel {
-      position: relative;
-      background: var(--paper-bright);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-lg);
-      padding: 15px 14px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      overflow: hidden;
-    }
-
-    .lcd-bezel::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: repeating-linear-gradient(
-        -45deg,
-        var(--sage) 0 10px,
-        var(--paper-bright) 10px 16px,
-        var(--red) 16px 26px,
-        var(--paper-bright) 26px 32px
-      );
-      border-bottom: 2px solid var(--ink);
-    }
-
-    .lcd-mid {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 3px;
-    }
-
-    .lcd-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    #lcdSwatch {
-      width: 52px;
-      height: 52px;
-      flex-shrink: 0;
-      border-radius: 15px;
-      border: var(--b-thick) solid var(--ink);
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      transition: background-color 200ms ease;
-    }
-
-    #lcdSwatch::after {
-      content: "";
-      position: absolute;
-      top: 7px;
-      left: 8px;
-      width: 14px;
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(250, 245, 234, 0.42);
-      transform: rotate(-18deg);
-    }
-
-    .lcd-mode-col {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    #lcdMode {
-      font-family: var(--font-display);
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--ink);
-      text-transform: capitalize;
-    }
-
-    #lcdInfo {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-soft);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .lcd-right {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      line-height: 1;
-      background: var(--paper-light);
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      padding: 6px 10px 7px;
-      box-shadow: 2px 2px 0 var(--ink);
-    }
-
-    .lcd-lvl-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--ink-soft);
-      margin-bottom: 2px;
-    }
-
-    .lcd-brt-readout {
-      display: flex;
-      align-items: baseline;
-      gap: 2px;
-    }
-
-    #lcdBrt {
-      font-family: var(--font-display);
-      font-size: 30px;
-      font-weight: 700;
-      line-height: 0.95;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .lcd-brt-pct {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--red);
-    }
-
-    .lcd-bot {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    #lcdHex {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink);
-      background: var(--paper);
-      border: 1.5px solid var(--ink);
-      border-radius: 8px;
-      padding: 2px 8px;
-      flex-shrink: 0;
-    }
-
-    .meter {
-      flex: 1;
-      height: 12px;
-      background: var(--paper-dark);
-      border: 2px solid var(--ink);
-      border-radius: var(--r-pill);
-      overflow: hidden;
-    }
-
-    #lcdMeter {
-      height: 100%;
-      background-color: var(--sage);
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(250, 245, 234, 0.16) 0 5px,
-        transparent 5px 10px
-      );
-      border-right: 2px solid var(--ink);
-      border-radius: var(--r-pill);
-      transition: width 200ms ease;
-    }
-
-    /* Brightness Card (.cream-card) */
-    .cream-card {
-      background: var(--paper-light);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-md);
-      padding: 12px 14px;
-    }
-
-    .brt-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 36px;
-    }
-
-    .brt-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-display);
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--ink);
-      flex-shrink: 0;
-    }
-
-    .brt-label svg {
-      width: 18px;
-      height: 18px;
-      color: var(--red);
-      flex-shrink: 0;
-    }
-
-    #brtVal {
-      font-family: var(--font-display);
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink);
-      min-width: 42px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    /* Oversized thumb-friendly range slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 16px;
-      background: var(--paper-dark);
-      border: 2px solid var(--ink);
-      border-radius: var(--r-pill);
-      cursor: pointer;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--paper-bright);
-      border: 2.5px solid var(--ink);
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform var(--ease), background-color var(--ease);
-    }
-
-    input[type="range"]::-webkit-slider-thumb:active {
-      background: var(--red);
-      transform: scale(1.08);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--paper-bright);
-      border: 2.5px solid var(--ink);
-      box-shadow: 2px 2px 0 var(--ink);
-    }
-
-    /* 3x2 Mode Pads (.pad-grid + .pad) — chunky pocket keycaps */
-    .pad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .pad {
-      min-height: 76px;
-      padding: 10px 10px 9px;
-      background: var(--paper-light);
-      color: var(--ink);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: 16px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 6px;
-      text-align: left;
-      transition: transform var(--ease), box-shadow var(--ease), background-color var(--ease), color var(--ease);
-    }
-
-    .pad:hover {
-      background: var(--paper-bright);
-    }
-
-    .pad:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    .pad-top {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-
-    .pad-ico {
-      width: 22px;
-      height: 22px;
-      display: grid;
-      place-items: center;
-      color: var(--ink);
-    }
-
-    .pad-ico svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      stroke-width: 2.1;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .pad .n {
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      background: var(--paper);
-      border: 1.5px solid var(--ink);
-      border-radius: 7px;
-      padding: 0 5px;
-      line-height: 1.4;
-    }
-
-    .pad .t {
-      font-family: var(--font-display);
-      font-size: 14.5px;
-      font-weight: 600;
-      line-height: 1.1;
-    }
-
-    .pad.active {
-      background: var(--sage);
-      color: var(--on-dark);
-      transform: translate(1px, 1px);
-      box-shadow: 2px 2px 0 var(--ink);
-    }
-
-    .pad.active .pad-ico {
-      color: var(--on-dark);
-    }
-
-    .pad.active .n {
-      background: var(--red);
-      color: var(--on-dark);
-      border-color: var(--ink);
-    }
-
-    /* Mode Context Cards (.card[data-panel]) */
-    .card {
-      background: var(--paper-light);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-lg);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .hint-text {
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--ink-soft);
-      background: var(--paper-bright);
-      border: 2px solid var(--ink);
-      border-radius: 13px;
-      padding: 11px 12px;
-    }
-
-    /* Color picker swatch input */
-    input[type="color"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 52px;
-      height: 44px;
-      padding: 3px;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      background: var(--paper-bright);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-    }
-
-    input[type="color"]::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    input[type="color"]::-webkit-color-swatch {
-      border: 1.5px solid rgba(30, 29, 26, 0.35);
-      border-radius: 7px;
-    }
-
-    input[type="color"]::-moz-color-swatch {
-      border: 1.5px solid rgba(30, 29, 26, 0.35);
-      border-radius: 7px;
-    }
-
-    /* Swatches Grid (#swatches) — big >= 48px touch targets */
-    #swatches {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    #swatches button {
-      height: 50px;
-      border-radius: 14px;
-      border: var(--b-thick) solid var(--ink);
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      transition: transform var(--ease), box-shadow var(--ease);
-    }
-
-    #swatches button:active,
-    #swatches button.active {
-      transform: translate(1.5px, 1.5px);
-      box-shadow: 0.5px 0.5px 0 var(--ink);
-    }
-
-    #swatches button.active::after {
-      content: "";
-      position: absolute;
-      inset: 5px;
-      border-radius: 8px;
-      border: 2px solid var(--on-dark);
-    }
-
-    /* Playlists list (#plist + runtime .pl, .idx, .nm, .dots) */
-    #plist {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .pl {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 54px;
-      padding: 9px 12px;
-      background: var(--paper-bright);
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform var(--ease), background-color var(--ease), box-shadow var(--ease);
-    }
-
-    .pl:active {
-      transform: translate(1.5px, 1.5px);
-      box-shadow: 0.5px 0.5px 0 var(--ink);
-    }
-
-    .pl.active {
-      background: var(--sage-tint);
-      box-shadow: inset 0 0 0 1.5px var(--sage), var(--shadow-sm);
-    }
-
-    .pl .idx {
-      font-family: var(--font-display);
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 8px;
-      background: var(--paper);
-      border: 1.5px solid var(--ink);
-      color: var(--ink);
-      flex-shrink: 0;
-    }
-
-    .pl.active .idx {
-      background: var(--sage);
-      color: var(--on-dark);
-    }
-
-    .pl .nm {
-      flex: 1;
-      min-width: 0;
-      font-weight: 600;
-      font-size: 14.5px;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pl .dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .pl .dots i {
-      display: block;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1.5px solid var(--ink);
-    }
-
-    /* Weekly Plan Card (.sched-card) */
-    .sched-card {
-      margin-top: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 64px;
-      padding: 12px 14px;
-      background: var(--paper-bright);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-md);
-    }
-
-    .sched-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .sched-title {
-      font-family: var(--font-display);
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    #schedInfo {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--ink-soft);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Toggle Switch (.switch + .switch.on) — oversized pocket toggle */
-    .switch {
-      position: relative;
-      width: 58px;
-      height: 34px;
-      flex-shrink: 0;
-      border-radius: var(--r-pill);
-      border: 2px solid var(--ink);
-      background: var(--paper-dark);
-      box-shadow: inset 0 2px 0 rgba(30, 29, 26, 0.12);
-      transition: background-color var(--ease);
-    }
-
-    .switch::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--paper-bright);
-      border: 2px solid var(--ink);
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-      transition: transform var(--ease);
-    }
-
-    .switch.on {
-      background: var(--sage);
-    }
-
-    .switch.on::after {
-      transform: translateX(24px);
-    }
-
-    /* ==========================================================================
-       3) SCREEN PAIR (#screenPair) — ADD A STATION
-       ========================================================================== */
-    .pair-form {
-      background: var(--paper-light);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-lg);
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-
-    .field-block {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field-block label {
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .field-block input[type="text"] {
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 13px;
-      background: var(--paper-bright);
-      border: 2px solid var(--ink);
-      border-radius: 13px;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--ink);
-      box-shadow: inset 0 2px 0 rgba(30, 29, 26, 0.06);
-    }
-
-    #addUrl {
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
-
-    #addCode {
-      font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-align: center;
-    }
-
-    #addStatus {
-      min-height: 18px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--red-dark);
-      text-align: center;
-    }
-
-    #addStatus:empty {
-      display: none;
-    }
-
-    .pair-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 10px;
-      padding-top: 2px;
-    }
-
-    .pair-actions .key-btn {
-      width: 100%;
-      min-height: 52px;
-    }
-
-    /* 3-Step Pairing Guide Card */
-    .steps-card {
-      background: var(--paper-bright);
-      border: var(--b-thick) solid var(--ink);
-      border-radius: var(--r-card);
-      box-shadow: var(--shadow-md);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: var(--ink-soft);
-    }
-
-    .step-item strong {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .step-badge {
-      flex-shrink: 0;
-      min-width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: var(--sage);
-      color: var(--on-dark);
-      border: 2px solid var(--ink);
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-    }
-
-    /* ==========================================================================
-       BOTTOM SHEET: iPHONE ADD TO HOME SCREEN (#installHint)
-       ========================================================================== */
-    #installHint {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(30, 29, 26, 0.62);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-      backdrop-filter: blur(2px);
-    }
-
-    .install-sheet {
-      width: 100%;
-      max-width: 420px;
-      background: var(--paper);
-      border: 3px solid var(--ink);
-      border-radius: 24px;
-      box-shadow: 5px 5px 0 var(--ink);
-      padding: 18px 18px calc(18px + var(--sab));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .install-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed rgba(30, 29, 26, 0.28);
-    }
-
-    .install-title {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .install-close {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      border: 2px solid var(--ink);
-      background: var(--paper-light);
-      color: var(--ink);
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 700;
-      box-shadow: 2px 2px 0 var(--ink);
-      display: grid;
-      place-items: center;
-      transition: background-color var(--ease), color var(--ease), transform var(--ease);
-    }
-
-    .install-close:hover {
-      background: var(--red);
-      color: var(--on-dark);
-    }
-
-    .install-close:active {
-      transform: translate(1.5px, 1.5px);
-      box-shadow: 0.5px 0.5px 0 var(--ink);
-    }
-
-    .install-body {
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--ink-soft);
-      background: var(--paper-bright);
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      padding: 13px 14px;
-    }
-
-    .install-body strong {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    /* home-screen install: app preview, numbered steps, entry button */
-    .install-app { display: flex; align-items: center; gap: 14px; }
-    .install-app img { width: 64px; height: 64px; border-radius: 15px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); flex: none; }
-    .install-app b { display: block; font-family: var(--font-display); font-size: 17px; color: var(--ink); }
-    .install-app span { display: block; font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
-    .install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .install-steps li { display: flex; gap: 11px; align-items: flex-start; background: var(--paper-bright); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
-    .install-steps i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: var(--on-dark); font: 700 14px var(--font-display); font-style: normal; display: grid; place-items: center; border: 2px solid var(--ink); }
-    .install-steps strong, .install-note strong { color: var(--ink); font-weight: 700; }
-    .share-glyph { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: #2F6FE0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .install-note { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin: 0 2px; }
-    .install-done { width: 100%; min-height: 52px; justify-content: center; }
-    .install-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-bottom: 10px; border: 2px dashed var(--ink); border-radius: 16px; background: var(--paper-bright); color: var(--ink); font: 600 14.5px var(--font-body, Rubik, sans-serif); cursor: pointer; }
-    .install-btn img { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--ink); }
-    .install-btn.hidden { display: none; }
-    @media (prefers-reduced-motion: no-preference) {
-      #installHint:not(.hidden) .install-sheet { animation: lo-sheet-up .34s cubic-bezier(.2,.9,.3,1.15) both; }
-      @keyframes lo-sheet-up { from { transform: translateY(40px); opacity: 0; } }
-    }
-  
-    /* ===== QR pairing (2.2) ===== */
-    .scan-btn { width: 100%; min-height: 58px; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-    .scan-or { margin: 2px 2px 4px; font-size: 13px; line-height: 1.45; color: rgba(30, 29, 26, 0.75); text-align: center; }
-    .link-btn { background: none; border: 0; padding: 6px 2px; font: 600 13px var(--font-body, Rubik, sans-serif); color: #B83A2D; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; align-self: center; }
-    #scanner { position: fixed; inset: 0; z-index: 200; background: rgba(30, 29, 26, 0.72); display: flex; align-items: center; justify-content: center; padding: 18px; }
-    #scanner.hidden { display: none; }
-    .scan-card { width: min(380px, 100%); background: #DCC9A9; border: 3px solid #1E1D1A; border-radius: 22px; box-shadow: 6px 6px 0 #1E1D1A; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .scan-head { display: flex; align-items: center; justify-content: space-between; font-family: Fredoka, Rubik, sans-serif; font-size: 19px; }
-    .scan-view { position: relative; aspect-ratio: 1; border: 3px solid #1E1D1A; border-radius: 16px; overflow: hidden; background: #1E1D1A; }
-    .scan-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .scan-frame { position: absolute; inset: 18%; border: 4px dashed #F1E6D2; border-radius: 14px; box-shadow: 0 0 0 999px rgba(30, 29, 26, 0.35); }  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E1D1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Light Orbit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>L7 Light Orbit</title>
+<!-- L7 LIGHT ORBIT · COOL ALIEN THINGS · design: Neon, build: Claude -->
+<style>
+@font-face { font-family: Oswald; src: url(fonts/Oswald-Bold.ttf) format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(fonts/SpaceGrotesk-Medium.ttf) format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(fonts/SpaceGrotesk-Bold.ttf) format('truetype'); font-weight: 700; font-display: swap; }
+:root {
+  --paper: #F4ECDC; --paper2: #EFE5D1; --sand: #DCC9A9; --sand2: #B9A88C; --ink: #1E1D1A; --deep: #151412;
+  --brick: #B83A2D; --brick-l: #EB6E66; --sage: #4E6851; --sage-l: #7A9E7A; --amber: #D69B1E; --amber-bg: #F6E9C8; --alarm-bg: #F4D6D2;
+  --head: Oswald, 'Arial Narrow', sans-serif; --body: 'Space Grotesk', system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font: 500 14px/1.35 var(--body); font-feature-settings: 'tnum'; touch-action: manipulation; min-height: 100dvh; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+.hd { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+
+/* hard-shadow press feel shared by every control */
+.btn, .pad, .room, .sw button, .pl, .seal { transition: transform .08s, box-shadow .08s; }
+.btn:active, .pad:active, .room:active, .sw button:active, .pl:active { transform: translate(2px, 2px); box-shadow: none !important; }
+
+/* ---------- top bar */
+.top { background: var(--ink); color: var(--paper); padding: calc(10px + env(safe-area-inset-top)) 14px 10px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+.logo { width: 34px; height: 34px; border-radius: 4px; background: var(--paper); border: 1px solid var(--sand2); display: grid; place-items: center; flex: none; }
+.logo img { width: 26px; height: 26px; }
+.badge7 { background: var(--brick); color: var(--paper); font: 700 13.5px var(--head); padding: 2px 7px; border-radius: 2px; }
+.brand { font: 700 17px var(--head); letter-spacing: .06em; flex: 1; white-space: nowrap; }
+.pill { font: 700 11.5px var(--head); letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border: 1px solid var(--sage-l); background: var(--sage); color: var(--paper); border-radius: 2px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pill.bad { background: var(--brick); border-color: var(--brick-l); }
+.pill.idle { background: transparent; border-color: var(--sand2); color: var(--sand); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage-l); flex: none; display: inline-block; }
+.pill .dot { background: var(--sage-l); }
+.pill.bad .dot { background: var(--paper); }
+.dot.off { background: var(--brick); } .dot.idle { background: #8A8170; } .dot.warn { background: var(--amber); }
+
+/* ---------- screens */
+main { flex: 1; display: flex; flex-direction: column; }
+.screen { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 16px; }
+.h1 { font: 700 24px/1.1 var(--head); letter-spacing: .04em; margin: 4px 0 2px; text-transform: uppercase; }
+.sub { font-size: 12px; color: #5A5446; }
+.chip { font: 700 12px var(--head); letter-spacing: .06em; border: 2px solid var(--ink); background: var(--sand); padding: 4px 8px; border-radius: 2px; white-space: nowrap; }
+.btn { min-height: 44px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); font: 700 15px var(--head); letter-spacing: .06em; text-transform: uppercase; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.brick { background: var(--brick); color: var(--paper); }
+.btn.sage { background: var(--sage); color: var(--paper); }
+.btn.sand { background: var(--sand); }
+.btn.wide { width: 100%; }
+.btn.big { min-height: 52px; font-size: 16px; }
+.btn img { width: 22px; height: 22px; }
+.card { background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 4px 4px 0 var(--ink); padding: 12px; }
+.card.sand { background: var(--sand); }
+.card h2 { font: 700 15px var(--head); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.row { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.help { font-size: 12px; color: #5A5446; }
+
+/* ---------- MY ROOMS */
+.rooms-head { display: flex; align-items: flex-end; gap: 10px; }
+.push { margin-top: auto; }
+#stationList { display: flex; flex-direction: column; gap: 10px; }
+.room { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 12px 10px 18px; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 4px 4px 0 var(--ink); position: relative; cursor: pointer; }
+.room::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--sage); border-right: 2px solid var(--ink); }
+.room.offline { background: var(--paper2); } .room.offline::before { background: var(--sand2); }
+.rsw { width: 46px; height: 46px; border: 2px solid var(--ink); border-radius: 3px; box-shadow: 2px 2px 0 var(--ink); flex: none; display: flex; overflow: hidden; background: #2A2925; }
+.rsw i { flex: 1; }
+.rname { font: 700 18px/1.1 var(--head); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rmeta { font: 500 11.5px var(--body); text-transform: uppercase; letter-spacing: .02em; color: #4C4738; display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.room.sync .rmeta { color: var(--sage); }
+.qpow { width: 58px; height: 48px; flex: none; border: 2px solid var(--ink); border-radius: 3px; box-shadow: 3px 3px 0 var(--ink); background: var(--brick); color: var(--paper); font: 700 16px var(--head); letter-spacing: .06em; }
+.qpow.sync { background: var(--sage); } .qpow.off { background: var(--sand); color: #4C4738; }
+.empty { border: 2px dashed var(--ink); border-radius: 3px; padding: 16px; background: var(--paper2); font-size: 13px; }
+.empty b { font: 700 15px var(--head); letter-spacing: .05em; display: block; margin-bottom: 4px; text-transform: uppercase; }
+.install { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border: 2px dashed var(--ink); border-radius: 3px; background: var(--paper2); width: 100%; text-align: left; }
+.install img { width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 6px; }
+.install b { font: 700 13.5px var(--head); letter-spacing: .06em; display: block; }
+.install .how { font: 700 14px var(--head); color: var(--brick); letter-spacing: .05em; }
+
+/* ---------- nav row (pair + control) */
+.nav { display: grid; grid-template-columns: 96px 1fr 96px; align-items: center; gap: 8px; min-height: 44px; }
+.nav .btn { min-height: 44px; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+.nav .mid { text-align: center; min-width: 0; }
+.nav .mid b { font: 700 19px/1.1 var(--head); letter-spacing: .05em; text-transform: uppercase; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .mid span { font: 700 11px var(--head); letter-spacing: .08em; color: var(--sage); display: inline-flex; align-items: center; gap: 5px; text-transform: uppercase; }
+.nav .mid span.bad { color: var(--brick); }
+.wk { justify-self: end; font: 700 13px var(--head); letter-spacing: .06em; padding: 6px 9px; background: var(--sage); color: var(--paper); border-radius: 2px; }
+.wk.off { background: var(--sand); color: #6A6352; }
+
+/* ---------- ADD A ROOM */
+label.f { display: block; font: 700 11.5px var(--head); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.in { width: 100%; height: 44px; border: 2px solid var(--ink); border-radius: 3px; background: #FBF6EC; font: 500 14px var(--body); padding: 0 10px; color: var(--ink); }
+.in:focus { outline: 3px solid var(--sage-l); outline-offset: 0; }
+.in.code { text-align: center; font: 700 18px var(--body); letter-spacing: .25em; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.well { background: var(--ink); color: var(--sage-l); border-radius: 3px; padding: 9px 11px; font: 700 12px var(--body); letter-spacing: .03em; text-transform: uppercase; min-height: 38px; display: flex; align-items: center; gap: 7px; }
+.well.warn { color: var(--amber); } .well.err { color: var(--brick-l); text-transform: none; }
+
+/* ---------- telemetry chamber */
+.tele { background: var(--ink); color: var(--paper); border-radius: 3px; box-shadow: 4px 4px 0 #000; padding: 12px; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 14px 14px; }
+.tsw { width: 42px; height: 42px; border: 3px solid var(--paper); border-radius: 3px; flex: none; }
+.tmode { font: 700 19px/1 var(--head); letter-spacing: .05em; text-transform: uppercase; }
+.hex { font: 700 11px var(--body); border: 1px solid #6A6352; padding: 2px 5px; border-radius: 2px; background: #2A2925; }
+.tinfo { font-size: 12px; color: #CFC3AC; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbrt { font: 700 27px/1 var(--head); } .tbrt small { font-size: 14px; }
+.meter { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #3A3833; }
+.meter i { height: 7px; background: #33312C; border-radius: 1px; }
+.meter i.on { background: var(--sage-l); } .meter i.on.y { background: var(--amber); } .meter i.on.r { background: var(--brick-l); }
+.synchead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.synchead b { font: 700 14px var(--head); letter-spacing: .07em; color: var(--sage-l); flex: 1; }
+.synchead .tag { font: 700 11px var(--head); letter-spacing: .07em; background: var(--sage); padding: 3px 7px; border-radius: 2px; }
+.chans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tele.mono .chans { grid-template-columns: 1fr; }
+.chan { display: flex; align-items: center; gap: 8px; background: #2A2925; border: 1px solid #3A3833; border-radius: 3px; padding: 6px; }
+.chan .tsw { width: 34px; height: 34px; border-width: 2px; }
+.chan b { font: 700 11px var(--head); letter-spacing: .07em; display: block; color: #CFC3AC; }
+.chan span { font: 700 12px var(--body); }
+.ret { font-size: 12px; color: #CFC3AC; margin-top: 8px; } .ret b { color: var(--paper); font-family: var(--head); letter-spacing: .05em; }
+
+/* ---------- offline banner + dimming */
+.alarm { background: var(--alarm-bg); border: 2px solid var(--brick); border-radius: 3px; box-shadow: 4px 4px 0 var(--ink); padding: 12px; display: flex; align-items: center; gap: 10px; }
+.alarm b { font: 700 16px var(--head); letter-spacing: .06em; color: var(--brick); display: block; }
+.alarm .btn { min-height: 40px; }
+.dim { opacity: .52; filter: saturate(.4); pointer-events: none; }
+body.dark-room #controls .pads, body.dark-room #controls .panel { opacity: .56; filter: saturate(.4); }
+
+/* ---------- power + brightness rail */
+.rail { display: flex; align-items: center; gap: 12px; background: var(--sand); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 3px 3px 0 var(--ink); padding: 10px 12px; }
+.seal { width: 54px; height: 54px; border: 0; padding: 0; background: none; flex: none; filter: drop-shadow(2px 2px 0 var(--ink)); }
+.seal img { width: 54px; height: 54px; display: block; }
+.seal:active { transform: translate(2px, 2px); filter: none; }
+.seal .on { display: block; } .seal .off { display: none; }
+.seal.is-off .on { display: none; } .seal.is-off .off { display: block; }
+.rail .lbl { font: 700 14px var(--head); letter-spacing: .07em; }
+.brtpill { font: 700 14px var(--body); background: var(--ink); color: var(--paper); padding: 4px 8px; border-radius: 2px; min-width: 50px; text-align: center; }
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; --p: 50%; --fillc: var(--brick); }
+.range::-webkit-slider-runnable-track { height: 16px; border: 2px solid var(--ink); border-radius: 2px; background: linear-gradient(90deg, var(--fillc) var(--p), var(--paper) var(--p)); }
+.range::-moz-range-track { height: 12px; border: 2px solid var(--ink); border-radius: 2px; background: linear-gradient(90deg, var(--fillc) var(--p), var(--paper) var(--p)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 28px; margin-top: -8px; border: 2px solid var(--ink); border-radius: 2px; background: var(--paper) linear-gradient(var(--ink), var(--ink)) center / 2px 12px no-repeat; box-shadow: 2px 2px 0 var(--ink); }
+.range::-moz-range-thumb { width: 18px; height: 24px; border: 2px solid var(--ink); border-radius: 2px; background: var(--paper) linear-gradient(var(--ink), var(--ink)) center / 2px 12px no-repeat; }
+body.syncing #brt { --fillc: var(--sage); }
+
+/* ---------- mode pads */
+.pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.pad { position: relative; min-height: 52px; text-align: left; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 3px 3px 0 var(--ink); padding: 6px 8px 6px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; overflow: hidden; }
+.pad::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--sand2); }
+.pad.active::before { background: var(--brick); }
+.pad.active { background: #FBF6EC; }
+.pad .top2 { display: flex; justify-content: space-between; align-items: center; }
+.pad img { width: 20px; height: 20px; }
+.pad .no { font: 700 11px var(--body); color: #5A5446; }
+.pad .t { font: 700 14px var(--head); letter-spacing: .06em; }
+.pads.overridden .pad { background-image: repeating-linear-gradient(135deg, #0000 0 6px, #1E1D1A10 6px 8px); }
+.pad .no.ret { background: var(--sage); color: var(--paper); font: 700 10px var(--head); letter-spacing: .06em; padding: 1px 5px; border-radius: 2px; }
+
+/* ---------- panels */
+.panel h2 { margin-bottom: 10px; }
+.colorgrid { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; }
+.wheel { position: relative; width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); touch-action: none; overflow: hidden; }
+.wheel canvas { width: 100%; height: 100%; display: block; }
+.wheel .wdot { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--ink); transform: translate(-50%, -50%); pointer-events: none; }
+.sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sw button { height: 44px; border: 2px solid var(--ink); border-radius: 2px; box-shadow: 2px 2px 0 var(--ink); padding: 0; }
+.sw button.cur { outline: 3px solid var(--paper); outline-offset: -7px; }
+.pl { display: flex; align-items: center; gap: 10px; min-height: 46px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); box-shadow: 2px 2px 0 var(--ink); padding: 0 10px 0 14px; margin-top: 8px; position: relative; cursor: pointer; }
+.pl::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--sand2); }
+.pl.active::before { background: var(--brick); } .pl.active { background: #FBF6EC; }
+.pl .idx { font: 700 12px var(--body); color: #5A5446; }
+.pl .nm { font: 700 15px var(--head); letter-spacing: .05em; text-transform: uppercase; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl .dots { display: flex; gap: 3px; } .pl .dots i { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 2px; }
+.infocard { display: flex; gap: 12px; align-items: center; }
+.infocard img { width: 34px; height: 34px; flex: none; }
+.infocard b { font: 700 16px var(--head); letter-spacing: .05em; display: block; text-transform: uppercase; }
+
+/* ---------- weekly strip */
+.week { display: flex; align-items: center; gap: 12px; }
+.week b { font: 700 16px var(--head); letter-spacing: .06em; display: block; }
+.card.paused { background: var(--amber-bg); border-color: var(--ink); }
+.switch { width: 46px; height: 28px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); position: relative; flex: none; padding: 0; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 20px; border: 2px solid var(--ink); background: var(--sand); border-radius: 2px; transition: left .12s; }
+.switch.on { background: var(--sage); } .switch.on::after { left: 20px; background: var(--paper); }
+#resumeSched { min-height: 40px; margin-top: 10px; }
+
+/* ---------- sheets */
+.sheet-bg { position: fixed; inset: 0; background: #1E1D1A99; z-index: 20; display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+.sheet-bg.center { align-items: center; }
+.sheet { width: 100%; max-width: 440px; background: var(--paper); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+.sheet-h { background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; font: 700 16px var(--head); letter-spacing: .06em; }
+.x { width: 40px; height: 40px; border: 2px solid var(--paper); background: var(--brick); color: var(--paper); font: 700 18px var(--body); border-radius: 2px; }
+.sheet-b { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.viewfinder { position: relative; aspect-ratio: 1; background: #000; border: 2px solid var(--ink); overflow: hidden; }
+.viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.viewfinder .lbl { position: absolute; top: 14%; left: 0; right: 0; text-align: center; font: 700 12px var(--head); letter-spacing: .1em; color: var(--paper); text-shadow: 0 1px 2px #000; }
+.corner { position: absolute; width: 36px; height: 36px; border: 4px solid var(--paper); }
+.corner.a { top: 22%; left: 22%; border-right: 0; border-bottom: 0; } .corner.b { top: 22%; right: 22%; border-left: 0; border-bottom: 0; }
+.corner.c { bottom: 22%; left: 22%; border-right: 0; border-top: 0; } .corner.d { bottom: 22%; right: 22%; border-left: 0; border-top: 0; }
+.scanbar { position: absolute; left: 24%; right: 24%; height: 3px; background: var(--sage-l); box-shadow: 0 0 8px var(--sage-l); animation: scan 2s ease-in-out infinite alternate; }
+@keyframes scan { from { top: 25%; } to { top: 75%; } }
+.steps { display: flex; flex-direction: column; gap: 9px; }
+.step { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.step i { font: 700 12px var(--head); background: var(--brick); color: var(--paper); padding: 2px 6px; border-radius: 2px; font-style: normal; flex: none; }
+.ihead { display: flex; gap: 12px; align-items: center; background: var(--sand); border: 2px solid var(--ink); border-radius: 3px; padding: 10px; }
+.ihead img { width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 12px; }
+.ihead b { font: 700 17px var(--head); letter-spacing: .06em; display: block; }
+
+/* ---------- ticker */
+.ticker { background: var(--deep); color: var(--paper); display: flex; align-items: center; gap: 10px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); position: sticky; bottom: 0; z-index: 5; }
+.ticker .tag { background: var(--brick); font: 700 11px var(--head); letter-spacing: .08em; padding: 3px 7px; border-radius: 2px; flex: none; }
+.ticker .tag.sync { background: var(--sage); }
+.ticker .txt { font: 700 9.5px var(--body); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .3s; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
 </head>
 <body>
+<header class="top">
+  <span class="logo"><img src="icons/logo-30a-96.png" alt=""></span>
+  <span class="badge7">L7</span>
+  <span class="brand">LIGHT ORBIT</span>
+  <span id="topPill" class="pill idle"><span class="dot"></span><span id="topPillText">ROOMS</span></span>
+</header>
 
-  <!-- ==========================================================================
-       LIGHT ORBIT POCKET REMOTE (iPHONE PWA 375–430px)
-       ========================================================================== -->
-  <div class="phone-chassis" role="application" aria-label="Light Orbit Phone Remote">
+<main>
+  <!-- 1 · MY ROOMS -->
+  <section id="screenStations" class="screen" aria-label="My rooms">
+    <div class="rooms-head">
+      <div class="grow"><h1 class="h1">My rooms</h1><div class="sub">Tap a room to control lights, modes, and schedule.</div></div>
+      <span id="onlineBadge" class="chip">0 ONLINE</span>
+    </div>
+    <div class="push"></div>
+    <div id="stationList"></div>
+    <div id="emptyHint" class="empty hidden"><b>No rooms connected yet</b>Tap <b style="display:inline">+ ADD A ROOM</b> below and scan the QR code shown in O1 Orbital Station → Remote on your PC.</div>
+    <button id="installBtn" class="install hidden" type="button">
+      <img src="icon-192.png" alt="">
+      <span class="grow"><b>SAVE TO HOME SCREEN</b><span class="help">Launch full-screen like a native app.</span></span>
+      <span class="how">HOW →</span>
+    </button>
+    <button id="addStation" class="btn brick wide big" type="button">+ ADD A ROOM</button>
+  </section>
 
-    <!-- SHARED TOP BRAND BAR WITH RETRO SCREEN-PRINTED LIGHT ORBIT SVG -->
-    <header class="top-bar">
-      <div class="brand-lockup">
-        <div class="brand-icon-wrap">
-          <!-- Screen-printed Light Orbit inline SVG icon (retro palette) -->
-          <svg id="icon-light-orbit" class="brand-icon" width="40" height="40" viewBox="0 0 512 512" role="img" aria-label="Light Orbit">
-  <!-- Outer warm cream tile (survives iOS squircle mask and reads on dark & light backgrounds) -->
-  <rect x="14" y="14" width="484" height="484" rx="112" fill="#DCC9A9" stroke="#1E1D1A" stroke-width="22"/>
-
-  <!-- Hard offset ink shadow behind inner patch -->
-  <rect x="74" y="78" width="376" height="376" rx="80" fill="#1E1D1A"/>
-
-  <!-- Inner brick-red pocket remote sky field -->
-  <rect x="58" y="60" width="376" height="376" rx="80" fill="#B83A2D" stroke="#1E1D1A" stroke-width="20"/>
-
-  <!-- Back half of chunky tilted orbit ring -->
-  <path d="M 108 310 C 82 254, 152 174, 246 144 C 340 114, 404 142, 384 196" fill="none" stroke="#1E1D1A" stroke-width="40" stroke-linecap="round"/>
-  <path d="M 108 310 C 82 254, 152 174, 246 144 C 340 114, 404 142, 384 196" fill="none" stroke="#DCC9A9" stroke-width="16" stroke-linecap="round"/>
-
-  <!-- Central warm glowing cream light orb -->
-  <circle cx="246" cy="248" r="88" fill="#DCC9A9" stroke="#1E1D1A" stroke-width="20"/>
-  <!-- Tiny specular highlight on light orb -->
-  <path d="M 206 212 A 54 54 0 0 1 264 196" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
-
-  <!-- Front half of chunky tilted orbit ring -->
-  <path d="M 384 196 C 410 252, 340 332, 246 362 C 152 392, 88 364, 108 310" fill="none" stroke="#1E1D1A" stroke-width="42" stroke-linecap="round"/>
-  <path d="M 384 196 C 410 252, 340 332, 246 362 C 152 392, 88 364, 108 310" fill="none" stroke="#DCC9A9" stroke-width="18" stroke-linecap="round"/>
-
-  <!-- Orbiting sage-green satellite -->
-  <circle cx="352" cy="198" r="42" fill="#4E6851" stroke="#1E1D1A" stroke-width="18"/>
-  <circle cx="338" cy="184" r="9" fill="#FFFFFF"/>
-
-  <!-- Friendly pocket-link signal arcs in upper-left sky -->
-  <path d="M 118 148 A 34 34 0 0 1 154 114" fill="none" stroke="#DCC9A9" stroke-width="13" stroke-linecap="round"/>
-  <path d="M 96 130 A 58 58 0 0 1 152 88" fill="none" stroke="#DCC9A9" stroke-width="11" stroke-linecap="round"/>
-</svg>
-        </div>
-
-        <div class="brand-titles">
-          <span class="brand-name">Light Orbit</span>
-          <span class="brand-tag">Ground Station</span>
-        </div>
+  <!-- 2 · ADD A ROOM -->
+  <section id="screenPair" class="screen hidden" aria-label="Add a room">
+    <div class="nav">
+      <button id="pairBack" class="btn" type="button">← ROOMS</button>
+      <div class="mid"><b>ADD A ROOM</b><span>QUICK PAIR WITH O1</span></div>
+      <span></span>
+    </div>
+    <div class="card sand">
+      <button id="scanQr" class="btn sage wide" type="button" style="min-height:54px;font-size:17px"><img src="icons/icon-qr-scan.svg" alt="">SCAN QR CODE</button>
+      <p class="help" style="margin:10px 2px 0">Point at O1 Orbital Station → Remote on your PC. Everything fills in automatically.</p>
+    </div>
+    <div class="push"></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2>Or type it in</h2>
+      <div><label class="f" for="addUrl">Station URL</label><input id="addUrl" class="in" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://your-pc.tailnet.ts.net"></div>
+      <div class="grid2">
+        <div><label class="f" for="addCode">6-digit pair code</label><input id="addCode" class="in code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+        <div><label class="f" for="addName">Room name</label><input id="addName" class="in" maxlength="30" placeholder="My Room"></div>
       </div>
-
-      <div class="net-pill">Pocket remote</div>
-    </header>
-
-    <!-- ========================================================================
-         1) SCREEN STATIONS — MY ROOMS (#screenStations, VISIBLE BY DEFAULT)
-         ======================================================================== -->
-    <section id="screenStations" class="screen" aria-label="My Rooms">
-      <div class="screen-head">
-        <div class="screen-title-wrap">
-          <h1 class="screen-title">My rooms</h1>
-          <svg class="title-underline" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 5 Q 30 1, 60 5 T 118 4" fill="none" stroke="#B83A2D" stroke-width="2.6" stroke-linecap="round" />
-          </svg>
-        </div>
-        <span class="screen-sub">2 rooms paired</span>
+      <div id="addStatus" class="well">● READY WHEN YOU ARE</div>
+      <div class="grid2">
+        <button id="addCancel" class="btn" type="button">CANCEL</button>
+        <button id="addConfirm" class="btn brick" type="button">CONNECT ROOM</button>
       </div>
+    </div>
+  </section>
 
-      <!-- JS populates #stationList; two realistic sample stations included -->
-      <div id="stationList">
-        <div class="st-row online active">
-          <span class="st-dot on"></span>
-          <span class="st-swatch" style="background-color: #4E6851;"></span>
-          <div class="st-text">
-            <span class="st-name">My Room</span>
-            <span class="st-meta">On · Color · 72%</span>
+  <!-- 3 · ROOM CONTROL -->
+  <section id="screenControl" class="screen hidden" aria-label="Room control">
+    <div class="nav">
+      <button id="backBtn" class="btn" type="button">← ROOMS</button>
+      <div class="mid"><b id="ctlName">MY ROOM</b><span id="ctlStatus"><span class="dot"></span><span id="ctlStatusText">ONLINE</span></span></div>
+      <span id="weekBadge" class="wk off">WEEK</span>
+    </div>
+
+    <div id="offlineBanner" class="alarm hidden">
+      <div class="grow"><b id="offlineTitle">STATION OFFLINE</b><span id="offlineText" class="help">Check that your PC is awake and Tailscale is connected.</span></div>
+      <button id="retryBtn" class="btn brick" type="button">RETRY</button>
+    </div>
+
+    <div id="controls">
+      <div class="tele" id="tele">
+        <div id="teleNormal" class="row">
+          <span id="lcdSwatch" class="tsw"></span>
+          <div class="grow">
+            <div class="row" style="gap:8px"><span id="lcdMode" class="tmode">—</span><span id="lcdHex" class="hex">#000000</span></div>
+            <div id="lcdInfo" class="tinfo">Connecting…</div>
           </div>
-          <button class="st-power on" type="button" aria-label="Toggle My Room Power">On</button>
+          <span class="tbrt"><span id="lcdBrt">0</span><small>%</small></span>
         </div>
-
-        <div class="st-row offline">
-          <span class="st-dot off"></span>
-          <span class="st-swatch" style="background-color: #B83A2D;"></span>
-          <div class="st-text">
-            <span class="st-name">Studio</span>
-            <span class="st-meta">Asleep · Last seen 2h ago</span>
+        <div id="teleSync" class="hidden">
+          <div class="synchead"><img src="icons/seal-sync-live.svg" alt="" width="22" height="22"><b>A3 STUDIO SYNC · LIVE</b><span id="syncTag" class="tag">L / R</span></div>
+          <div class="chans">
+            <div class="chan"><span id="syncSwL" class="tsw"></span><div><b id="syncNameL">LEFT</b><span id="syncHexL">#000000</span></div></div>
+            <div class="chan" id="syncChanR"><span id="syncSwR" class="tsw"></span><div><b>RIGHT</b><span id="syncHexR">#000000</span></div></div>
           </div>
-          <button class="st-power off" type="button" aria-label="Toggle Studio Power">Off</button>
+          <div id="syncReturn" class="ret"></div>
+        </div>
+        <div id="lcdMeter" class="meter"></div>
+      </div>
+
+      <div class="rail" style="margin-top:10px">
+        <button id="power" class="seal" type="button" aria-label="Power: switch the whole room on or off"><img class="on" src="icons/seal-power-on.svg" alt="Power on"><img class="off" src="icons/seal-power-off.svg" alt="Power off"></button>
+        <div class="grow">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="lbl">BRIGHTNESS</span><span id="brtVal" class="brtpill">0%</span></div>
+          <input id="brt" class="range" type="range" min="1" max="100" value="50" aria-label="Brightness">
         </div>
       </div>
 
-      <!-- Shown by JS when #stationList has zero stations -->
-      <div id="emptyHint" class="hidden">
-        No rooms connected yet. Tap <strong>+ Add a room</strong> below and scan the QR code from Orbital Station on your PC.
+      <div id="pads" class="pads" style="margin-top:10px">
+        <button class="pad" type="button" data-mode="color"><span class="top2"><img src="icons/icon-mode-color.svg" alt=""><span class="no">01</span></span><span class="t">COLOUR</span></button>
+        <button class="pad" type="button" data-mode="white"><span class="top2"><img src="icons/icon-mode-white.svg" alt=""><span class="no">02</span></span><span class="t">WHITE</span></button>
+        <button class="pad" type="button" data-mode="playlist"><span class="top2"><img src="icons/icon-mode-playlist.svg" alt=""><span class="no">03</span></span><span class="t">PLAYLIST</span></button>
+        <button class="pad" type="button" data-mode="screen"><span class="top2"><img src="icons/icon-mode-screen.svg" alt=""><span class="no">04</span></span><span class="t">SCREEN</span></button>
+        <button class="pad" type="button" data-mode="audio"><span class="top2"><img src="icons/icon-mode-sound.svg" alt=""><span class="no">05</span></span><span class="t">SOUND</span></button>
+        <button class="pad" type="button" data-mode="studio"><span class="top2"><img src="icons/icon-mode-studio.svg" alt=""><span class="no">06</span></span><span class="t">STUDIO</span></button>
       </div>
 
-      <!-- Bottom thumb-friendly primary action -->
-      <div class="stations-bottom">
-        <p class="pocket-tip">Tap a room to adjust colors, brightness, and modes.</p>
-        <button id="installBtn" class="install-btn hidden" type="button">
-          <img src="icon-192.png" alt="" width="26" height="26" />
-          <span>Put Light Orbit on your home screen</span>
-        </button>
-        <button id="addStation" class="key-btn key-green" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span>Add a room</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         2) SCREEN CONTROL — SINGLE ROOM REMOTE (#screenControl, HIDDEN)
-         ======================================================================== -->
-    <section id="screenControl" class="screen hidden" aria-label="Room Remote Control">
-      <!-- Top Room Navigation & Power -->
-      <div class="ctl-nav">
-        <button id="backBtn" class="key-btn key-dark" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-          <span>Rooms</span>
-        </button>
-
-        <div class="ctl-room-info">
-          <span id="ctlName">My Room</span>
-          <span id="ctlStatus">Connected</span>
-        </div>
-
-        <button id="power" type="button" aria-label="Toggle Room Power">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3v8" />
-            <path d="M6.8 6.8a7.5 7.5 0 1 0 10.4 0" />
-          </svg>
-          <span>On</span>
-        </button>
-      </div>
-
-      <!-- Offline Banner (hidden when station is online) -->
-      <div id="offlineBanner" class="hidden">
-        Room offline — check your PC or Wi-Fi
-      </div>
-
-      <!-- Shared Now-Playing Card (Matches Desktop Orbital Station) -->
-      <div class="lcd-bezel">
-        <div class="lcd-mid">
-          <div class="lcd-left">
-            <div id="lcdSwatch" style="background-color: #4E6851;"></div>
-            <div class="lcd-mode-col">
-              <div id="lcdMode">Color</div>
-              <div id="lcdInfo">2 lamps &amp; keyboard</div>
-            </div>
-          </div>
-
-          <div class="lcd-right">
-            <div class="lcd-lvl-tag">Brightness</div>
-            <div class="lcd-brt-readout">
-              <div id="lcdBrt">72</div>
-              <span class="lcd-brt-pct">%</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="lcd-bot">
-          <span id="lcdHex">#4E6851</span>
-          <div class="meter">
-            <div id="lcdMeter" style="width: 72%;"></div>
-          </div>
+      <div class="card panel" data-panel="color" style="margin-top:12px">
+        <div class="row" style="margin-bottom:10px"><h2 id="colorTitle" class="grow" style="margin:0">Colour &amp; swatches</h2><span id="colorHex" class="chip">#000000</span></div>
+        <div class="colorgrid">
+          <div class="wheel" id="wheel"><canvas width="224" height="224"></canvas><span id="wheelDot" class="wdot"></span></div>
+          <div id="swatches" class="sw"></div>
         </div>
       </div>
-
-      <!-- Brightness Slider (#brt + #brtVal) -->
-      <div class="cream-card">
-        <div class="brt-row">
-          <label class="brt-label" for="brt">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" fill="#DCC9A9" />
-              <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-            </svg>
-            <span>Brightness</span>
-          </label>
-          <input id="brt" type="range" min="1" max="100" value="72" />
-          <b id="brtVal">72%</b>
-        </div>
+      <div class="card panel hidden" data-panel="playlist" style="margin-top:12px">
+        <h2 style="margin-bottom:2px">Playlists</h2><div class="help">Tap one to start it. Edit them in O1 on your PC.</div>
+        <div id="plist"></div>
+      </div>
+      <div class="card panel hidden" data-panel="info" style="margin-top:12px">
+        <div class="infocard"><img id="infoIcon" src="icons/icon-mode-white.svg" alt=""><div><b id="infoTitle">WARM WHITE</b><span id="infoText" class="help"></span></div></div>
       </div>
 
-      <!-- 3x2 Mode Pads -->
-      <div class="pad-grid" role="group" aria-label="Lighting Modes">
-        <button class="pad active" type="button" data-mode="color">
-          <div class="pad-top">
-            <span class="pad-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="8" />
-                <circle cx="9.5" cy="10" r="1.3" fill="currentColor" stroke="none" />
-                <circle cx="14.5" cy="9.5" r="1.3" fill="currentColor" stroke="none" />
-                <circle cx="13.5" cy="14.5" r="1.5" fill="currentColor" stroke="none" />
-              </svg>
-            </span>
-            <span class="n">01</span>
-          </div>
-          <span class="t">Color</span>
-        </button>
-
-        <button class="pad" type="button" data-mode="white">
-          <div class="pad-top">
-            <span class="pad-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.3 1 2.1h5c0-.8.3-1.6 1-2.1A6 6 0 0 0 12 3Z" />
-              </svg>
-            </span>
-            <span class="n">02</span>
-          </div>
-          <span class="t">Warm white</span>
-        </button>
-
-        <button class="pad" type="button" data-mode="playlist">
-          <div class="pad-top">
-            <span class="pad-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <rect x="3" y="6" width="18" height="12" rx="3" />
-                <circle cx="8.5" cy="12" r="2" />
-                <circle cx="15.5" cy="12" r="2" />
-                <path d="M10.5 12h3" />
-              </svg>
-            </span>
-            <span class="n">03</span>
-          </div>
-          <span class="t">Playlist</span>
-        </button>
-
-        <button class="pad" type="button" data-mode="screen">
-          <div class="pad-top">
-            <span class="pad-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="12" rx="2.5" />
-                <path d="M9 20h6M12 16v4" />
-              </svg>
-            </span>
-            <span class="n">04</span>
-          </div>
-          <span class="t">Screen sync</span>
-        </button>
-
-        <button class="pad" type="button" data-mode="audio">
-          <div class="pad-top">
-            <span class="pad-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M4 13v-2M8 16V8M12 19V5M16 15V9M20 13v-2" />
-              </svg>
-            </span>
-            <span class="n">05</span>
-          </div>
-          <span class="t">Sound</span>
-        </button>
-
-        <button class="pad" type="button" data-mode="studio">
-          <div class="pad-top">
-            <span class="pad-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M9 18V6l11-2v12" />
-                <circle cx="6.5" cy="18" r="2.5" />
-                <circle cx="17.5" cy="16" r="2.5" />
-              </svg>
-            </span>
-            <span class="n">06</span>
-          </div>
-          <span class="t">Studio</span>
-        </button>
-      </div>
-
-      <!-- Context Cards Per Mode (.card[data-panel]) -->
-      <div class="card" data-panel="color">
-        <div class="card-head">
-          <span>Pick a room color</span>
-          <input id="colorPick" type="color" value="#4E6851" aria-label="Color Picker" />
+      <div id="schedCard" class="card sand" style="margin-top:12px">
+        <div class="week">
+          <div class="grow"><b id="schedTitle">WEEKLY PLAN</b><span id="schedInfo" class="help">—</span></div>
+          <button id="schedOn" class="switch" type="button" aria-label="Weekly plan on or off"></button>
         </div>
-        <div id="swatches">
-          <button type="button" class="active" style="background: #4E6851;" aria-label="Sage Green"></button>
-          <button type="button" style="background: #B83A2D;" aria-label="Brick Red"></button>
-          <button type="button" style="background: #D99B43;" aria-label="Warm Honey"></button>
-          <button type="button" style="background: #4F6E82;" aria-label="Denim Blue"></button>
-        </div>
-      </div>
-
-      <div class="card hidden" data-panel="white">
-        <div class="card-head"><span>Warm white</span></div>
-        <p class="hint-text">Soft warm white across your room lamps and Razer keyboard. Slide Brightness above to make it cozy or bright.</p>
-      </div>
-
-      <div class="card hidden" data-panel="playlist">
-        <div class="card-head"><span>Color playlists</span></div>
-        <div id="plist">
-          <div class="pl active">
-            <span class="idx">01</span>
-            <span class="nm">Evening Drift</span>
-            <span class="dots">
-              <i style="background: #4E6851;"></i>
-              <i style="background: #DCC9A9;"></i>
-              <i style="background: #B83A2D;"></i>
-            </span>
-          </div>
-          <div class="pl">
-            <span class="idx">02</span>
-            <span class="nm">Golden Hour</span>
-            <span class="dots">
-              <i style="background: #D99B43;"></i>
-              <i style="background: #B83A2D;"></i>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card hidden" data-panel="screen">
-        <div class="card-head"><span>Screen sync</span></div>
-        <p class="hint-text">Your room is matching colors from your computer screen right now.</p>
-      </div>
-
-      <div class="card hidden" data-panel="audio">
-        <div class="card-head"><span>Sound reactive</span></div>
-        <p class="hint-text">Room lights and keyboard are pulsing along with the music on your PC.</p>
-      </div>
-
-      <div class="card hidden" data-panel="studio">
-        <div class="card-head"><span>Studio mode</span></div>
-        <p class="hint-text">Music-making lighting is active on your computer.</p>
-      </div>
-
-      <!-- Weekly Plan Toggle Card (#schedOn + #schedInfo) -->
-      <div class="sched-card">
-        <div class="sched-copy">
-          <span class="sched-title">Weekly plan</span>
-          <span id="schedInfo">Active · Lights off at 23:00</span>
-        </div>
-        <button id="schedOn" class="switch on" type="button" aria-label="Toggle Weekly Plan"></button>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         3) SCREEN PAIR — ADD A ROOM (#screenPair, HIDDEN)
-         ======================================================================== -->
-    <section id="screenPair" class="screen hidden" aria-label="Add a Room">
-      <div class="screen-head">
-        <div class="screen-title-wrap">
-          <h1 class="screen-title">Add a room</h1>
-          <svg class="title-underline" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 5 Q 30 1, 60 5 T 118 4" fill="none" stroke="#B83A2D" stroke-width="2.6" stroke-linecap="round" />
-          </svg>
-        </div>
-        <span class="screen-sub">Quick pair</span>
-      </div>
-
-      <div class="pair-form">
-        <button id="scanQr" class="key-btn key-green scan-btn" type="button">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg>
-          Scan QR code
-        </button>
-        <p class="scan-or">Point it at <strong>Orbital Station → Phone remote</strong> on your PC. It fills in everything for you.</p>
-
-        <div class="field-block">
-          <label for="addName">Room name (optional)</label>
-          <input id="addName" type="text" placeholder="e.g. My Room" />
-        </div>
-
-        <div id="urlBlock" class="field-block hidden">
-          <label for="addUrl">Station link</label>
-          <input id="addUrl" type="text" placeholder="https://your-pc.your-tailnet.ts.net" />
-        </div>
-
-        <div class="field-block">
-          <label for="addCode">6-digit pairing code</label>
-          <input id="addCode" type="text" inputmode="numeric" maxlength="6" placeholder="482910" />
-        </div>
-        <button id="showUrl" class="link-btn" type="button">No camera? Type the station link instead</button>
-
-        <div id="addStatus"></div>
-
-        <div class="pair-actions">
-          <button id="addCancel" class="key-btn key-dark" type="button">Cancel</button>
-          <button id="addConfirm" class="key-btn key-orange" type="button">Connect room</button>
-        </div>
-      </div>
-
-      <!-- 3-Step Pairing Explainer -->
-      <div class="steps-card">
-        <div class="step-item">
-          <span class="step-badge">01</span>
-          <span>Open <strong>Orbital Station → Phone remote</strong> on your Windows PC.</span>
-        </div>
-        <div class="step-item">
-          <span class="step-badge">02</span>
-          <span>Tap <strong>Scan QR code</strong> and point your phone at the code on the PC screen.</span>
-        </div>
-        <div class="step-item">
-          <span class="step-badge">03</span>
-          <span>It connects by itself. You're all set!</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- QR scanner (2.2) -->
-    <div id="scanner" class="hidden" role="dialog" aria-modal="true" aria-label="Scan the QR code">
-      <div class="scan-card">
-        <div class="scan-head"><b>Scan the QR code</b><button id="scanClose" class="install-close" type="button" aria-label="Close scanner">✕</button></div>
-        <div class="scan-view"><video id="scanVideo" muted playsinline></video><span class="scan-frame"></span></div>
-        <p class="scan-or">Orbital Station → <strong>Phone remote</strong> shows the code.</p>
+        <button id="resumeSched" class="btn brick wide hidden" type="button">RESUME SCHEDULE</button>
       </div>
     </div>
 
-    <!-- ========================================================================
-         BOTTOM SHEET: iPHONE ADD TO HOME SCREEN (#installHint, HIDDEN)
-         ======================================================================== -->
-    <div id="installHint" class="hidden">
-      <div class="install-sheet" role="dialog" aria-modal="true" aria-label="Add Light Orbit to Home Screen">
-        <div class="install-head">
-          <h2 class="install-title">Save to Home Screen</h2>
-          <button class="install-close" type="button" data-close aria-label="Close">×</button>
-        </div>
-        <div class="install-app">
-          <img src="apple-touch-icon.png" alt="" width="64" height="64" />
-          <div><b>Light Orbit</b><span>One tap from your home screen, full screen, like a real app.</span></div>
-        </div>
-        <ol class="install-steps">
-          <li><i>1</i><span>Tap <strong>Share</strong>
-            <svg class="share-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1" /></svg>
-            in Safari (bottom bar, or top-right on iPad).</span></li>
-          <li><i>2</i><span>Scroll down and tap <strong>Add to Home Screen</strong>. If you don't see it, tap <strong>View More</strong> first.</span></li>
-          <li><i>3</i><span>Tap <strong>Add</strong>. Then open Light Orbit from its new icon.</span></li>
-        </ol>
-        <p class="install-note">The home-screen app keeps its own memory, so connect your rooms <strong>inside it</strong>: open it, tap <strong>Add a room</strong> and scan the QR code.</p>
-        <button class="key-btn key-green install-done" type="button" data-close>Got it</button>
-      </div>
-    </div>
+    <button id="forgetBtn" class="btn wide" type="button" style="margin-top:4px">REMOVE THIS STATION</button>
+  </section>
+</main>
 
+<footer class="ticker"><span id="tickTag" class="tag">DIRECTIVE</span><span id="tickText" class="txt">ONE BUTTON. ZERO CONFUSION. THIS IS THE ALIEN WAY.</span></footer>
+
+<!-- QR scanner -->
+<div id="scanner" class="sheet-bg center hidden">
+  <div class="sheet">
+    <div class="sheet-h">SCAN O1 QR CODE<button id="scanClose" class="x" type="button" aria-label="Close">×</button></div>
+    <div class="sheet-b">
+      <div class="viewfinder"><video id="scanVideo" playsinline muted></video><span class="lbl">ALIGN O1 QR CODE</span><i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i><i class="scanbar"></i></div>
+      <div class="well">● CAMERA ACTIVE · AUTO-CONNECT</div>
+      <div class="help">On your PC open O1 Orbital Station → Remote. Hold the phone 20–30 cm from the screen.</div>
+      <button id="scanClose2" class="btn wide" type="button">CLOSE SCANNER</button>
+    </div>
   </div>
+</div>
 
-  <script src="wheel.js"></script>
-  <script src="orbit.js"></script>
+<!-- Save to home screen -->
+<div id="installHint" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-h">SAVE TO HOME SCREEN<button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="sheet-b">
+      <div class="ihead"><img src="icon-192.png" alt=""><div><b>L7 LIGHT ORBIT</b><span class="help">One tap from your home screen — full screen, zero browser bars.</span></div></div>
+      <div class="steps">
+        <div class="step"><i>01</i><span>Tap <b>Share</b> (the square with the arrow) at the bottom of Safari.</span></div>
+        <div class="step"><i>02</i><span>Scroll down and tap <b>Add to Home Screen</b>.</span></div>
+        <div class="step"><i>03</i><span>Tap <b>Add</b>. Light Orbit now lives next to your other apps.</span></div>
+      </div>
+      <div class="help">Your rooms are saved on this phone only.</div>
+      <button class="btn sage wide" type="button" data-close style="min-height:50px">GOT IT — PROCEED</button>
+    </div>
+  </div>
+</div>
+
+<script src="orbit.js"></script>
 </body>
 </html>
